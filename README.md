@@ -40,6 +40,69 @@ cd backend
 
 O servidor local usa a porta `8080` por padrão. Confira a inicialização no log e use Ctrl+C para encerrar. Após `clean verify`, também é possível iniciar a aplicação com `java -jar target/studyflow-backend-0.0.1-SNAPSHOT.jar`, a partir de `backend/`.
 
+## Executar o backend com PostgreSQL local
+
+Use Docker com o Compose v2 disponível em `docker compose version`. A imagem `postgres:18.7-trixie` usa um volume nomeado e publica a porta apenas em `127.0.0.1`. Na raiz do repositório, copie `.env.example` para `.env` e preencha `POSTGRES_PASSWORD` com uma senha local. Ajuste `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PORT` se necessário. O `.env` é ignorado pelo Git.
+
+```sh
+docker compose --env-file .env config --quiet
+docker compose --env-file .env up -d --wait postgres
+docker compose --env-file .env ps postgres
+```
+
+O Compose usa o `.env` para configurar o contêiner. Para o Maven e o Java, defina as variáveis abaixo na sessão de terminal. Use o mesmo banco, usuário, senha e porta que você configurou no `.env`. Informe a senha em uma entrada interativa para mantê-la fora do histórico de comandos.
+
+**Windows PowerShell**
+
+```powershell
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://127.0.0.1:5432/studyflow'
+$env:SPRING_DATASOURCE_USERNAME = 'studyflow_local'
+$sfPassword = Read-Host 'Senha do PostgreSQL' -AsSecureString
+$env:SPRING_DATASOURCE_PASSWORD = [System.Net.NetworkCredential]::new('', $sfPassword).Password
+Remove-Variable sfPassword
+Set-Location backend
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local'
+```
+
+**Linux e macOS (Bash)**
+
+```bash
+export SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:5432/studyflow'
+export SPRING_DATASOURCE_USERNAME='studyflow_local'
+read -rs -p 'Senha do PostgreSQL: ' sf_password
+printf '\n'
+export SPRING_DATASOURCE_PASSWORD="$sf_password"
+unset sf_password
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+Confira no log que o Flyway conectou ao PostgreSQL e que o backend iniciou. Na SF-003, o Flyway inicia sem migrações da aplicação. A primeira migração da aplicação virá com o módulo que precisar de esquema. Se a conexão falhar, confira `docker compose --env-file .env ps postgres`, a porta publicada e a configuração da sessão Java. Para parar o banco e preservar o volume, rode `docker compose --env-file .env down` na raiz. Encerrar o terminal descarta as variáveis da sessão.
+
+### Verificar Flyway em um banco isolado
+
+Copie `.env.example` para `.env.integration` e use uma senha local, `POSTGRES_DB=studyflow_integration` e `POSTGRES_PORT=55432` (ou outra porta livre). A partir da raiz, escolha um nome de projeto Compose que ainda não foi usado. O teste exige um banco sem histórico Flyway e o nome do projeto separa o volume de teste do volume de desenvolvimento. Use um nome novo a cada execução que precisar de um banco limpo.
+
+```sh
+docker compose --env-file .env.integration -p sf003-it-01 up -d --wait postgres
+```
+
+No terminal do Maven, siga a configuração de variáveis acima para sua plataforma, usando a senha e o usuário de `.env.integration`. Neste exemplo, a URL é `jdbc:postgresql://127.0.0.1:55432/studyflow_integration`. Em `backend/`, execute o teste sob demanda.
+
+**Windows PowerShell**
+
+```powershell
+.\mvnw.cmd test '-Dtest=LocalPersistenceIT'
+```
+
+**Linux e macOS**
+
+```sh
+./mvnw test -Dtest=LocalPersistenceIT
+```
+
+O teste consulta o PostgreSQL pelo backend, aplica a migração SQL de `src/test/resources` na primeira inicialização e verifica o histórico do Flyway na segunda. O relatório fica em `backend/target/surefire-reports/`. Ao terminar, pare o projeto isolado com `docker compose --env-file .env.integration -p sf003-it-01 down`, usando o mesmo nome informado ao subir o banco.
+
 ## Executar as verificações do frontend
 
 O frontend está em `frontend/` e não depende do backend para o teste inicial e o build. Use Node.js 24.14.0 e npm 11.9.0, versões verificadas nesta entrega. Angular 21 aceita Node.js `^20.19.0`, `^22.12.0` ou `^24.0.0`; outras versões do ambiente não foram testadas aqui.
