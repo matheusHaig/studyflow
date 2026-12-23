@@ -135,6 +135,17 @@ npm run build
 
 O teste termina após uma execução e verifica a criação do componente e a renderização do título inicial. O build de produção fica em `frontend/dist/studyflow-frontend/`. A interface ainda é o exemplo inicial do Angular CLI. A auditoria npm reportou alertas nas dependências; veja os resultados e limitações no [plano da SF-002](specs/002-frontend-foundation/plan.md).
 
+## Integração contínua e merge
+
+O workflow [CI](.github/workflows/ci.yml) roda na abertura, reabertura e atualização de PRs para `master`. Os checks `CI Backend` e `CI Frontend` rodam em paralelo. Um novo commit cancela a execução anterior em andamento para aquele PR. O cache reaproveita dependências Maven e npm. Cada execução continua compilando e rodando os testes.
+
+| Check | Como reproduzir localmente |
+|---|---|
+| `CI Backend` | Use Java 21 e execute `clean verify` pelo [Maven Wrapper](#executar-o-backend). Em seguida, rode `LocalPersistenceIT` com o [PostgreSQL isolado do Compose](#verificar-flyway-em-um-banco-isolado). O build padrão roda sem banco. |
+| `CI Frontend` | Use Node.js 24.14.0 e npm 11.9.0. Siga os [comandos de instalação, teste e build](#executar-as-verificações-do-frontend), usando `npm.cmd` no PowerShell. |
+
+Antes do merge, atualize a branch do PR em relação à `master`, confira que os dois checks passaram e resolva as discussões de revisão. O responsável pelo projeto autoriza o merge manual, preferencialmente com **Squash and Merge**. A configuração aprovada e as evidências de validação constam no [plano da SF-004](specs/004-continuous-integration/plan.md).
+
 ## Documentação
 
 - [Visão do produto](docs/product-vision.md)
