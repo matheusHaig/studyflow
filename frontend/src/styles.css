@@ -1,1 +1,64 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+:root {
+  color-scheme: light;
+  --background: #f8f7fc;
+  --surface: #fff;
+  --border: #e7e3ef;
+  --text: #25243b;
+  --muted: #625b73;
+  --primary: #7c3aed;
+  --accent: #6d28d9;
+  --error: #b4233b;
+  --heading: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+app-access, app-account { display: block; }
+body {
+  display: flex;
+  min-height: 100svh;
+  padding: 5vh 5.5vw;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.5 'Inter Variable', system-ui, sans-serif;
+}
+h1 {
+  margin: 0;
+  font: 800 clamp(25px, 2.6vw, 34px)/1.25 var(--heading);
+  letter-spacing: -.04em;
+}
+.subtitle {
+  color: var(--muted);
+  margin: 10px 0 30px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+}
+.primary {
+  width: 100%;
+  background: var(--primary);
+  color: white;
+  height: 52px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.primary:hover { background: #6d28d9; }
+.primary:disabled { cursor: wait; opacity: .8; }
+svg { flex: none; width: 20px; height: 20px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[role=alert] { color: var(--error); margin: 6px 0 0; }
+@media (max-width: 860px) {
+  body { padding: 16px; }
+  input { font-size: 16px; }
+}
