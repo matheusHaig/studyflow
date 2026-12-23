@@ -77,7 +77,13 @@ cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-Confira no log que o Flyway conectou ao PostgreSQL e que o backend iniciou. Na SF-003, o Flyway inicia sem migrações da aplicação. A primeira migração da aplicação virá com o módulo que precisar de esquema. Se a conexão falhar, confira `docker compose --env-file .env ps postgres`, a porta publicada e a configuração da sessão Java. Para parar o banco e preservar o volume, rode `docker compose --env-file .env down` na raiz. Encerrar o terminal descarta as variáveis da sessão.
+Confira no log que o Flyway aplicou ou validou as migrações de contas e de limites de tentativas e que o backend iniciou. Se a conexão falhar, confira `docker compose --env-file .env ps postgres`, a porta publicada e a configuração da sessão Java. Para parar o banco e preservar o volume, rode `docker compose --env-file .env down` na raiz. Encerrar o terminal descarta as variáveis da sessão.
+
+### Política de cadastro
+
+O cadastro valida o e-mail após remover espaços externos e converter para minúsculas. Senhas aceitam de 15 a 128 pontos de código Unicode, com espaços preservados. O backend compara a senha com a lista local em `AccountRegistration` e consulta a [API do Pwned Passwords](https://haveibeenpwned.com/API/v3#PwnedPasswords) por HTTPS com preenchimento e apenas o prefixo de cinco caracteres do hash de consulta. O banco armazena o hash Argon2id com salt individual.
+
+O ambiente de execução precisa de saída HTTPS para `api.pwnedpasswords.com`. Uma falha na consulta ou o limite de dois segundos interrompe o cadastro com `503 registration_unavailable`. O login independe desse serviço. A lista local é atualizada por revisão do código.
 
 ### Verificar Flyway em um banco isolado
 

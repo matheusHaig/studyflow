@@ -28,11 +28,6 @@ class Account {
 
     protected Account() {}
 
-    Account(String email, String passwordHash) {
-        this.email = email;
-        this.passwordHash = passwordHash;
-    }
-
     Long id() {
         return id;
     }
