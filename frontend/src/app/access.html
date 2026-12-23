@@ -1,0 +1,54 @@
+<h1>{{ registering ? 'Crie sua conta' : 'Bem-vindo de volta!' }}</h1>
+<p class="subtitle">{{ registering ? 'Comece a organizar seus estudos.' : 'Acesse sua conta para continuar.' }}</p>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @let invalidEmail = form.controls.email.touched && form.controls.email.invalid;
+  <div>
+    <div class="input t-float-field">
+      <input class="t-float-input" id="email" formControlName="email" placeholder=" " type="email"
+        autocomplete="email" required [attr.aria-invalid]="invalidEmail"
+        [attr.aria-describedby]="invalidEmail ? 'email-error' : null" />
+      <label class="t-float-label" for="email">E-mail</label>
+    </div>
+    @if (invalidEmail) {
+      <p id="email-error" role="alert">Informe um e-mail válido.</p>
+    }
+  </div>
+  @for (field of fields; track field) {
+    @let confirm = field === 'confirm';
+    @let invalid = form.controls[field].touched && (form.controls[field].invalid || (confirm && form.hasError('mismatch')));
+    <div>
+      <div class="input t-float-field">
+        <input class="t-float-input" [id]="field" [formControlName]="field" [type]="visible[field]() ? 'text' : 'password'"
+          placeholder=" "
+          [autocomplete]="registering ? 'new-password' : 'current-password'" required
+          [attr.aria-invalid]="invalid" [attr.aria-describedby]="invalid || (registering && !confirm) ? field + '-help' : null" />
+        <label class="t-float-label" [for]="field">{{ confirm ? 'Confirmar senha' : 'Senha' }}</label>
+        <button type="button" class="eye t-press t-press--icon" (click)="visible[field].set(!visible[field]())"
+          [attr.aria-label]="(visible[field]() ? 'Ocultar' : 'Mostrar') + (confirm ? ' confirmação de senha' : ' senha')">
+          <span class="t-icon-swap" [attr.data-state]="visible[field]() ? 'b' : 'a'" aria-hidden="true">
+            <svg lucideEye class="t-icon" data-icon="a"></svg>
+            <svg lucideEyeOff class="t-icon" data-icon="b"></svg>
+          </span>
+        </button>
+      </div>
+      @if (invalid) {
+        <p [id]="field + '-help'" role="alert">{{ confirm ? 'As senhas precisam ser iguais.' : registering ? 'Use de 15 a 128 caracteres.' : 'Informe sua senha.' }}</p>
+      } @else if (registering && !confirm) {
+        <p id="password-help" class="hint">Use de 15 a 128 caracteres. Espaços são permitidos.</p>
+      }
+    </div>
+  }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  <button type="submit" appAction [pending]="pending()">
+    {{ registering ? (pending() ? 'Criando conta…' : 'Criar conta') : (pending() ? 'Entrando…' : 'Entrar') }}
+  </button>
+</form>
+<p class="switch">
+  {{ registering ? 'Já tem uma conta?' : 'Não tem uma conta?' }}
+  <a [routerLink]="registering ? '/entrar' : '/cadastro'">{{ registering ? 'Entrar' : 'Cadastre-se' }}</a>
+</p>
+<aside>
+  <svg lucideInfo aria-hidden="true"></svg>
+  <span>Ainda não há recuperação de senha. Se você a esquecer, pode perder o acesso aos seus estudos.</span>
+</aside>

@@ -4,7 +4,7 @@ O StudyFlow é um projeto de aplicação de gerenciamento de estudos para estuda
 
 ## Estágio do projeto
 
-As bases do backend e do frontend já podem ser compiladas e testadas localmente. As funcionalidades do MVP estão previstas nas próximas atividades.
+O backend oferece cadastro, entrada e sessão pelo perfil `local` ou `prod`. O frontend Angular permite criar conta, entrar e sair. O perfil padrão do backend permite compilar e testar a inicialização sem banco.
 
 O MVP pretende reunir organização de matérias e assuntos, rotina semanal, registro de resultados e dificuldades percebidas e marcação manual de assuntos para revisão. Essas capacidades ainda serão detalhadas e validadas em especificações próprias.
 
@@ -77,7 +77,51 @@ cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-Confira no log que o Flyway conectou ao PostgreSQL e que o backend iniciou. Na SF-003, o Flyway inicia sem migrações da aplicação. A primeira migração da aplicação virá com o módulo que precisar de esquema. Se a conexão falhar, confira `docker compose --env-file .env ps postgres`, a porta publicada e a configuração da sessão Java. Para parar o banco e preservar o volume, rode `docker compose --env-file .env down` na raiz. Encerrar o terminal descarta as variáveis da sessão.
+Confira no log que o Flyway aplicou ou validou as migrações de contas e de limites de tentativas e que o backend iniciou. Se a conexão falhar, confira `docker compose --env-file .env ps postgres`, a porta publicada e a configuração da sessão Java. Para parar o banco e preservar o volume, rode `docker compose --env-file .env down` na raiz. Encerrar o terminal descarta as variáveis da sessão.
+
+### Política de cadastro
+
+O cadastro valida o e-mail após remover espaços externos e converter para minúsculas. Senhas aceitam de 15 a 128 pontos de código Unicode, com espaços preservados. O backend compara a senha com a lista local em `AccountRegistration` e consulta a [API do Pwned Passwords](https://haveibeenpwned.com/API/v3#PwnedPasswords) por HTTPS com preenchimento e apenas o prefixo de cinco caracteres do hash de consulta. O banco armazena o hash Argon2id com salt individual.
+
+O ambiente de execução precisa de saída HTTPS para `api.pwnedpasswords.com`. Uma falha na consulta ou o limite de dois segundos interrompe o cadastro com `503 registration_unavailable`. O login independe desse serviço. A lista local é atualizada por revisão do código.
+
+### API de conta
+
+Use a mesma origem para a aplicação e `/api`. Antes da primeira escrita e após autenticar ou sair, faça `GET /api/auth/csrf` e envie o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN` dos POSTs. O servidor recusa escritas sem token válido com 403. O navegador gerencia o cookie de sessão `JSESSIONID` com `HttpOnly` e `SameSite=Lax`.
+
+| Operação | Requisição | Sucesso |
+| --- | --- | --- |
+| Obter CSRF | `GET /api/auth/csrf` | 204 e cookie XSRF |
+| Cadastrar | `POST /api/auth/register` com JSON contendo `email` e `password` | 201, sessão iniciada e JSON com `id` e `email` |
+| Entrar | `POST /api/auth/login` com os mesmos campos | 200, nova sessão e dados da própria conta |
+| Consultar conta atual | `GET /api/auth/session` | 200 com `id` e `email` do titular. Sessão ausente ou expirada retorna 401 |
+| Sair | `POST /api/auth/logout` | 204, sessão invalidada e cookie removido |
+
+Nos formulários, leia o campo JSON `code`. Erros 400 incluem `invalid_input`, `invalid_password_length`, `choose_another_password` e `registration_failed`. O login devolve 401 com `invalid_credentials` para e-mail desconhecido ou senha incorreta. Em 503, `temporarily_unavailable` e `registration_unavailable` indicam indisponibilidade temporária. Para `login_required`, a conta foi criada e a pessoa deve entrar novamente.
+
+Uma ação explícita do estudante que consulta a conta usa `X-StudyFlow-Activity: user`. Consultas de sessão automáticas e obtenção de CSRF não renovam o prazo. A sessão em memória expira após 60 minutos de inatividade ou 24 horas desde a autenticação. Reiniciar a instância exige nova entrada.
+
+### Limites de tentativas
+
+Após validar o formato do pedido, a API conta as tentativas admitidas de cadastro e login, inclusive as bem-sucedidas. Cada janela começa na primeira tentativa. A recusa devolve `429`, código `try_again_later` e `Retry-After` em segundos. Os limites são independentes por fluxo. Uma falha do controle de cotas devolve 503.
+
+| Propriedade Spring | Padrão |
+| --- | --- |
+| `studyflow.limits.window` | 15m |
+| `studyflow.limits.login-origin` | 30 por IP |
+| `studyflow.limits.login-pair` | 5 por IP e e-mail normalizado |
+| `studyflow.limits.register-origin` | 15 por IP |
+| `studyflow.limits.register-pair` | 3 por IP e e-mail normalizado |
+
+O PostgreSQL guarda as chaves dos contadores com HMAC e limpa janelas vencidas a cada 15 minutos. Defina `STUDYFLOW_LIMITS_SECRET` com um segredo aleatório estável de pelo menos 32 caracteres, obrigatório em produção. Em `local`, a ausência dessa variável gera uma chave temporária e reiniciar o processo reinicia as cotas.
+
+### Proxy local e contrato de produção
+
+No desenvolvimento, inicie a API em `local`. Em outro terminal, dentro de `frontend/`, execute `npm ci` e depois `npm start`. Acesse [StudyFlow local](http://localhost:4200). O Angular CLI usa [proxy.local.json](frontend/proxy.local.json) para encaminhar `/api/**` ao backend em loopback. A origem das tentativas será o próprio proxy.
+
+Em produção, ative apenas o perfil `prod`. Forneça as três variáveis `SPRING_DATASOURCE_*` da conexão PostgreSQL, `STUDYFLOW_LIMITS_SECRET` e `STUDYFLOW_TRUSTED_PROXY` com o IP da borda em CIDR restrito, por exemplo `192.0.2.10/32`. Restrinja a porta do backend à borda. O Tomcat usa o protocolo e o IP encaminhados pelo proxy configurado. A API rejeita tráfego reconhecido como HTTP com 403 antes de processar a sessão.
+
+Na borda, termine TLS com certificado válido, sirva a interface na mesma origem da API e encaminhe `/api/` preservando o caminho. Substitua os cabeçalhos encaminhados pelo cliente, incluindo `X-Forwarded-Proto` e `X-Forwarded-For`, pelo protocolo observado e pelo IP real da conexão. Redirecione apenas a navegação pública HTTP para HTTPS e recuse operações de autenticação e acesso privado via HTTP. Verifique em implantação que os cookies de sessão usam `Secure` e que a porta interna está isolada.
 
 ### Verificar Flyway em um banco isolado
 
@@ -102,6 +146,32 @@ No terminal do Maven, siga a configuração de variáveis acima para sua platafo
 ```
 
 O teste consulta o PostgreSQL pelo backend, aplica a migração SQL de `src/test/resources` na primeira inicialização e verifica o histórico do Flyway na segunda. O relatório fica em `backend/target/surefire-reports/`. Ao terminar, pare o projeto isolado com `docker compose --env-file .env.integration -p sf003-it-01 down`, usando o mesmo nome informado ao subir o banco.
+
+### Verificar a conta e a jornada Angular com PostgreSQL
+
+Use o procedimento do Compose acima para iniciar um segundo banco descartável, com nome de projeto, volume, porta e banco distintos. Use, por exemplo, o projeto `sf005-it-01` e o banco `studyflow_accounts_it`. Aponte as variáveis `SPRING_DATASOURCE_*` para esse banco. O teste sobe a API em loopback, aplica as migrações da aplicação, cria contas fictícias e simula o fornecedor externo de senhas.
+
+Em `frontend/`, prepare o build e o navegador.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+```
+
+Para usar um Chrome ou Chromium já instalado, informe o caminho absoluto em `STUDYFLOW_CHROMIUM_PATH`. O teste inicia o navegador, serve o build Angular em uma porta local temporária e encaminha `/api` à instância Spring de teste. O Playwright fecha e reabre o mesmo perfil temporário para verificar o cookie persistente. O teste HTTPS usa um certificado temporário gerado pelo `keytool` do JDK e aceito pelo cliente de teste.
+
+Em `backend/`, execute a suíte com o Wrapper da sua plataforma.
+
+```powershell
+.\mvnw.cmd -B test '-Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT'
+```
+
+```sh
+./mvnw -B test -Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT
+```
+
+Os relatórios ficam em `backend/target/surefire-reports/`. A saída do Playwright aparece no relatório de `AccountBrowserIT`. Execute `LocalPersistenceIT` em seu banco exclusivo e rode `clean verify` sem PostgreSQL para conferir a execução padrão.
 
 ## Executar as verificações do frontend
 

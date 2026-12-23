@@ -1,0 +1,199 @@
+:root {
+  --motion-hover-in: 120ms;
+  --motion-hover-out: 200ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-swap: 150ms;
+  --press-hover-in: var(--motion-hover-in);
+  --press-hover-out: var(--motion-hover-out);
+  --press-dur: 80ms;
+  --press-release: 150ms;
+  --press-scale: 0.97;
+  --press-icon-scale: 0.95;
+  --press-ease: var(--motion-ease);
+  --float-dur: 200ms;
+  --float-lift: -8px;
+  --float-scale: 0.8;
+  --float-help-dur: var(--motion-swap);
+  --float-help-distance: 4px;
+  --float-help-blur: 2px;
+  --float-ease: var(--motion-ease);
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+  --loading-btn-swap: 200ms;
+  --loading-btn-blur: 2px;
+  --loading-btn-scale-from: 0.6;
+  --loading-btn-spin: 700ms;
+  --loading-btn-delay: 300ms;
+  --loading-btn-min: 500ms;
+  --loading-btn-ease: ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [role=alert] {
+    animation: feedback-in var(--motion-swap) var(--motion-ease);
+  }
+  @keyframes feedback-in {
+    from { translate: 0 var(--float-help-distance); }
+    to { translate: 0 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-hover-in: 0ms;
+    --motion-hover-out: 0ms;
+    --float-dur: 0ms;
+    --loading-btn-swap: 0ms;
+  }
+  .t-loading-btn[aria-busy=true] .t-loading-btn-spin { display: none; }
+  .t-loading-btn[aria-busy=true][data-state=loading] .t-loading-btn-label { opacity: 1; }
+}
+
+.t-press {
+  transition:
+    scale var(--press-release) var(--press-ease),
+    background-color var(--press-hover-out) ease,
+    color var(--press-hover-out) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .t-press:hover {
+    /* your hover background here */
+    transition-duration: var(--press-release), var(--press-hover-in), var(--press-hover-in);
+  }
+}
+.t-press:active {
+  /* your pressed background here */
+  scale: var(--press-scale);
+  transition-duration: var(--press-dur), var(--press-hover-in), var(--press-hover-in);
+}
+.t-press--icon:active { scale: var(--press-icon-scale); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-press:active,
+  .t-press--icon:active { scale: none; }
+}
+
+.t-float-field { position: relative; }
+.t-float-label {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    translate var(--float-dur) var(--float-ease),
+    scale var(--float-dur) var(--float-ease),
+    color var(--float-dur) var(--float-ease);
+}
+.t-float-field:focus-within .t-float-label,
+.t-float-input:not(:placeholder-shown) + .t-float-label {
+  /* your lifted label colour here */
+  translate: 0 var(--float-lift);
+  scale: var(--float-scale);
+}
+
+.t-float-help { position: relative; height: 16px; }
+.t-float-help > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  transition:
+    opacity var(--float-help-dur) ease-in-out,
+    translate var(--float-help-dur) ease-in-out,
+    filter var(--float-help-dur) ease-in-out;
+}
+.t-float-ok {
+  opacity: 0;
+  translate: 0 var(--float-help-distance);
+  filter: blur(var(--float-help-blur));
+}
+.t-float-field[data-valid] .t-float-hint {
+  opacity: 0;
+  translate: 0 calc(var(--float-help-distance) * -1);
+  filter: blur(var(--float-help-blur));
+}
+.t-float-field[data-valid] .t-float-ok {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+}
+
+/* Reduced motion: the label still moves out of the way, but at once;
+   the helper lines only cross-fade in place. */
+@media (prefers-reduced-motion: reduce) {
+  .t-float-label { transition-property: color; }
+  .t-float-help > span { translate: 0 0 !important; filter: none !important; }
+}
+
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+  /* No will-change: it would freeze each icon's raster at its 0.25 start
+     scale, so a large icon scales up blurry and pixelated. */
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+}
+
+.t-loading-btn { position: relative; }
+.t-loading-btn-label,
+.t-loading-btn-icon {
+  transition:
+    opacity var(--loading-btn-swap) var(--loading-btn-ease),
+    scale var(--loading-btn-swap) var(--loading-btn-ease),
+    filter var(--loading-btn-swap) var(--loading-btn-ease);
+}
+.t-loading-btn-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  scale: var(--loading-btn-scale-from);
+  filter: blur(var(--loading-btn-blur));
+}
+.t-loading-btn[data-state="loading"] .t-loading-btn-label,
+.t-loading-btn[data-state="done"] .t-loading-btn-label {
+  opacity: 0;
+  scale: var(--loading-btn-scale-from);
+  filter: blur(var(--loading-btn-blur));
+}
+.t-loading-btn[data-state="loading"] .t-loading-btn-spin,
+.t-loading-btn[data-state="done"] .t-loading-btn-done {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+.t-loading-btn[aria-busy="true"] { cursor: progress; }
+.t-loading-btn-spin svg { animation: t-loading-btn-spin var(--loading-btn-spin) linear infinite; }
+@keyframes t-loading-btn-spin { to { rotate: 360deg; } }
+
+/* Reduced motion keeps the cross-fade and the spin (the spin is the
+   status itself) but drops the scale and blur. */
+@media (prefers-reduced-motion: reduce) {
+  .t-loading-btn-label,
+  .t-loading-btn-icon { scale: none !important; filter: none !important; }
+}

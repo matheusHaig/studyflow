@@ -50,7 +50,8 @@ class LocalPersistenceIT {
         return new SpringApplicationBuilder(StudyFlowApplication.class)
                 .profiles("local")
                 .web(WebApplicationType.NONE)
-                .run("--spring.flyway.locations=classpath:db/test-migration");
+                .run("--spring.flyway.locations=classpath:db/test-migration",
+                        "--spring.jpa.hibernate.ddl-auto=none");
     }
 
     private List<Map<String, Object>> versionedHistory(JdbcTemplate jdbc) {
