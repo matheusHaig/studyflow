@@ -115,6 +115,20 @@ Após validar o formato do pedido, a API conta as tentativas admitidas de cadast
 
 O PostgreSQL guarda as chaves dos contadores com HMAC e limpa janelas vencidas a cada 15 minutos. Defina `STUDYFLOW_LIMITS_SECRET` com um segredo aleatório estável de pelo menos 32 caracteres, obrigatório em produção. Em `local`, a ausência dessa variável gera uma chave temporária e reiniciar o processo reinicia as cotas.
 
+### Proxy local e contrato de produção
+
+No desenvolvimento, inicie a API em `local`. Para acessar a API pela origem do Angular, use `npm start -- --proxy-config proxy.local.json` em `frontend/` com esta configuração local do Angular CLI. O backend local aceita conexões em loopback e a origem das tentativas será o próprio proxy.
+
+```json
+{
+  "/api/**": { "target": "http://127.0.0.1:8080" }
+}
+```
+
+Em produção, ative apenas o perfil `prod`. Forneça as três variáveis `SPRING_DATASOURCE_*` da conexão PostgreSQL, `STUDYFLOW_LIMITS_SECRET` e `STUDYFLOW_TRUSTED_PROXY` com o IP da borda em CIDR restrito, por exemplo `192.0.2.10/32`. Restrinja a porta do backend à borda. O Tomcat usa o protocolo e o IP encaminhados pelo proxy configurado. A API rejeita tráfego reconhecido como HTTP com 403 antes de processar a sessão.
+
+Na borda, termine TLS com certificado válido, sirva a interface na mesma origem da API e encaminhe `/api/` preservando o caminho. Substitua os cabeçalhos encaminhados pelo cliente, incluindo `X-Forwarded-Proto` e `X-Forwarded-For`, pelo protocolo observado e pelo IP real da conexão. Redirecione apenas a navegação pública HTTP para HTTPS e recuse operações de autenticação e acesso privado via HTTP. Verifique em implantação que os cookies de sessão usam `Secure` e que a porta interna está isolada.
+
 ### Verificar Flyway em um banco isolado
 
 Copie `.env.example` para `.env.integration` e use uma senha local, `POSTGRES_DB=studyflow_integration` e `POSTGRES_PORT=55432` (ou outra porta livre). A partir da raiz, escolha um nome de projeto Compose que ainda não foi usado. O teste exige um banco sem histórico Flyway e o nome do projeto separa o volume de teste do volume de desenvolvimento. Use um nome novo a cada execução que precisar de um banco limpo.
