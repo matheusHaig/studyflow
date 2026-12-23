@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -77,7 +78,8 @@ class AttemptLimiter {
     }
 
     private void admit(Quota quota, String origin, String email) {
-        Instant now = clock.instant();
+        // Keep the comparison and the stored deadline at PostgreSQL timestamp precision.
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         String scope = quota.flow() + "/" + origin;
         increment(scope, quota.byOrigin(), now);
         increment(scope + "/" + email, quota.byEmailAndOrigin(), now);
