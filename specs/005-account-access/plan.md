@@ -83,3 +83,19 @@ As verificações temporárias serviram à validação desta etapa. A T06 incorp
 O frontend segue a composição do wireframe de autenticação, com o Flow e as fontes locais Inter e Plus Jakarta Sans. Os ícones Lucide identificam as ações de visibilidade e saída. O aviso da SF-005 ocupa o espaço de apoio do formulário. A interface usa o proxy local descrito no README.
 
 O build de produção e dois testes Vitest passaram. No Chrome com API simulada, foram verificados redirecionamento da rota privada, cadastro, divergência de confirmação, exibição da senha, cabeçalho XSRF, recarga da conta, saída e nova entrada. A inspeção incluiu o aviso de recuperação e as telas em 1280 × 800 e 375 × 812. O axe reportou zero violações nas três telas verificadas. São evidências parciais de CA-01, CA-03, CA-05, CA-07, CA-08, CA-09 e CA-13. A T06 deve verificar a jornada com a API real, a persistência ao reabrir o navegador e os cenários de erro, além de automatizar a cobertura prevista.
+
+## Evidências da T06 — 23/12/2026
+
+As suítes do backend e do navegador usam Spring Security, Flyway e PostgreSQL 18.7 reais. O fornecedor externo de senhas é simulado. O Chromium usa o build Angular servido em loopback com proxy de mesma origem para a API de teste. O [README](../../README.md#verificar-a-conta-e-a-jornada-angular-com-postgresql) descreve a reprodução local e o [workflow](../../.github/workflows/ci.yml) cria um banco exclusivo para a SF-005 no serviço PostgreSQL existente.
+
+Em Windows com JDK 21 e Node 24, passaram os cinco testes do build padrão do backend sem banco, os quatro testes Vitest, o build de produção Angular e o teste `LocalPersistenceIT` em banco separado. A suíte da SF-005 passou com 11 testes em PostgreSQL limpo, incluindo TLS e a jornada na versão do Chrome instalada na máquina.
+
+| Critérios | Evidências automatizadas |
+| --- | --- |
+| CA-01 a CA-04 | `AccountAccessIT` e `PasswordPolicyTest` cobrem normalização, domínios distintos, limites de entrada, duplicidade concorrente, falha de gravação, bloqueio de senhas, Argon2id e ausência de senha ou hash nas respostas e nos logs da aplicação testados. `AccountBrowserIT` confirma cadastro e acesso imediato. As inicializações seguintes validam as migrações já aplicadas. |
+| CA-05, CA-06 e CA-08 | `AccountAccessIT` verifica recusa sem autenticação ou sem CSRF válido, expiração com relógio controlado e consultas isoladas de duas contas. A jornada Playwright confere redirecionamento, recarga e a reabertura do mesmo perfil. Vitest confere redirecionamento quando a API recusa a sessão. |
+| CA-07, CA-09 e CA-13 | Playwright verifica o aviso no login, foco por teclado, confirmação e visibilidade de senha, logout e novo login. O axe não detectou violações nos estados verificados de login, cadastro com erro e conta. `AccountAccessIT` verifica que o servidor recusa a sessão antiga, inclusive após o logout. |
+| CA-10 e CA-11 | `AccountAccessIT` compara status, corpo e tipo de conteúdo dos erros de login. Também verifica mensagens de duplicidade e limitação, todas as cotas, concorrência, `Retry-After` e a liberação no fim da janela. |
+| CA-12 | `AccountTransportIT` estabelece TLS real com certificado temporário, verifica cookies com `Secure` e recusa de operações e acesso privado por HTTP. A configuração do proxy de implantação e o certificado do ambiente final serão conferidos na SF-014. |
+
+Limitações registradas. A SF-005 disponibiliza somente a leitura da própria conta. A verificação de alterações em recursos de outra conta depende dos módulos com esses recursos. A comparação de latência dos erros de login e a medição do custo do Argon2id sob carga no ambiente alvo continuam pendentes. O CI foi validado estaticamente com `actionlint` e os comandos foram reproduzidos em Windows. A execução hospedada depende do PR.

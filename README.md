@@ -147,6 +147,32 @@ No terminal do Maven, siga a configuração de variáveis acima para sua platafo
 
 O teste consulta o PostgreSQL pelo backend, aplica a migração SQL de `src/test/resources` na primeira inicialização e verifica o histórico do Flyway na segunda. O relatório fica em `backend/target/surefire-reports/`. Ao terminar, pare o projeto isolado com `docker compose --env-file .env.integration -p sf003-it-01 down`, usando o mesmo nome informado ao subir o banco.
 
+### Verificar a conta e a jornada Angular com PostgreSQL
+
+Use o procedimento do Compose acima para iniciar um segundo banco descartável, com nome de projeto, volume, porta e banco distintos. Use, por exemplo, o projeto `sf005-it-01` e o banco `studyflow_accounts_it`. Aponte as variáveis `SPRING_DATASOURCE_*` para esse banco. O teste sobe a API em loopback, aplica as migrações da aplicação, cria contas fictícias e simula o fornecedor externo de senhas.
+
+Em `frontend/`, prepare o build e o navegador.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+```
+
+Para usar um Chrome ou Chromium já instalado, informe o caminho absoluto em `STUDYFLOW_CHROMIUM_PATH`. O teste inicia o navegador, serve o build Angular em uma porta local temporária e encaminha `/api` à instância Spring de teste. O Playwright fecha e reabre o mesmo perfil temporário para verificar o cookie persistente. O teste HTTPS usa um certificado temporário gerado pelo `keytool` do JDK e aceito pelo cliente de teste.
+
+Em `backend/`, execute a suíte com o Wrapper da sua plataforma.
+
+```powershell
+.\mvnw.cmd -B test '-Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT'
+```
+
+```sh
+./mvnw -B test -Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT
+```
+
+Os relatórios ficam em `backend/target/surefire-reports/`. A saída do Playwright aparece no relatório de `AccountBrowserIT`. Execute `LocalPersistenceIT` em seu banco exclusivo e rode `clean verify` sem PostgreSQL para conferir a execução padrão.
+
 ## Executar as verificações do frontend
 
 O frontend está em `frontend/` e não depende do backend para o teste inicial e o build. Use Node.js 24.14.0 e npm 11.9.0, versões verificadas nesta entrega. Angular 21 aceita Node.js `^20.19.0`, `^22.12.0` ou `^24.0.0`; outras versões do ambiente não foram testadas aqui.

@@ -54,6 +54,28 @@ jobs:
           SPRING_DATASOURCE_USERNAME: studyflow_ci
           SPRING_DATASOURCE_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
         run: ./mvnw -B test -Dtest=LocalPersistenceIT
+      - name: Create a separate database for account tests
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: docker exec "$POSTGRES_CONTAINER" createdb -U studyflow_ci studyflow_accounts_ci
+      - name: Set up Node.js for browser integration
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Prepare the Angular build and Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Run account API and browser integration
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/studyflow_accounts_ci
+          SPRING_DATASOURCE_USERNAME: studyflow_ci
+          SPRING_DATASOURCE_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: ./mvnw -B test -Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT
 
   frontend:
     name: CI Frontend
