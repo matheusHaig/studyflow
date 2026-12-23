@@ -4,7 +4,12 @@
   display: grid;
   grid-template-columns: 50% 44%;
   justify-content: space-between;
-  min-height: 100dvh;
+  width: min(100%, 1320px);
+  min-height: min(800px, 100dvh - 2 * var(--gutter));
+  background: var(--panel);
+  border-radius: calc(2 * var(--radius-panel));
+  box-shadow: var(--shadow-panel);
+  overflow: clip;
 }
 .shape {
   position: absolute;
@@ -17,33 +22,33 @@
   inset: 0;
   z-index: -1;
   clip-path: url(#wave);
-  background: radial-gradient(ellipse at 22% 45%, #6222ae 0, #320c61 30%, #170833 60%);
+  background: radial-gradient(ellipse at 22% 45%, var(--purple-glow), var(--purple-mid) 30%, var(--purple-deep) 60%);
 }
 header {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  padding: 40px 7%;
-  color: white;
+  gap: var(--space-xl);
+  padding: clamp(var(--space-xl), 4vh, var(--space-3xl)) 7%;
+  color: var(--surface);
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   transform: skew(-8deg);
   font: 800 26px/1.25 var(--heading);
   letter-spacing: -.045em;
 }
-.flow { color: #c39bff; }
+.flow { color: var(--brand-light); }
 .welcome {
   text-align: center;
-  color: #ede9fe;
-  font-size: 16px;
+  color: var(--lavender);
+  font-size: var(--size-control);
 }
 .mascot {
   display: block;
-  width: min(100%, 620px, 65vh);
+  width: min(100%, 560px, 60vh);
   height: auto;
   margin: auto;
   mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent),
@@ -51,22 +56,25 @@ header {
   mask-composite: intersect;
 }
 .welcome p {
-  color: white;
+  color: var(--surface);
   font: 800 28px/1.25 var(--heading);
   letter-spacing: -.035em;
-  margin: 26px 0 10px;
+  margin: var(--space-xl) 0 var(--space-sm);
 }
-small { color: #d4c7f2; font-size: 13px; }
+small { color: var(--brand-muted); font-size: var(--size-help); }
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 48px 8% 48px 1%;
+  padding: var(--space-3xl) 8% var(--space-3xl) 1%;
 }
 .content { width: min(100%, 400px); }
 @media (max-width: 860px) {
   :host {
     display: block;
+    max-width: 540px;
+    min-height: auto;
+    border-radius: var(--radius-panel);
   }
   :host::before { display: none; }
   header {
@@ -74,15 +82,15 @@ main {
     align-items: center;
     padding: 0 0 0 6%;
     height: 120px;
-    background: linear-gradient(120deg, #170833, #50218a);
+    background: linear-gradient(120deg, var(--purple-deep), var(--purple-glow));
     border-bottom-right-radius: 55% 18%;
     overflow: hidden;
     gap: 0;
   }
-  .brand { font-size: clamp(18px, 5vw, 24px); gap: 4px; }
+  .brand { font-size: clamp(18px, 5vw, 24px); gap: var(--space-xs); }
   .brand img { width: 36px; height: auto; }
   .welcome { width: min(48%, 190px); }
   .mascot { width: 115%; margin-left: -6%; }
   .welcome p, .welcome span, small { display: none; }
-  main { padding: 28px 7% 32px; }
+  main { padding: var(--space-2xl) 7%; }
 }

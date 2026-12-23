@@ -1,18 +1,22 @@
 :root {
-  --press-hover-in: 120ms;
-  --press-hover-out: 200ms;
+  --motion-hover-in: 120ms;
+  --motion-hover-out: 200ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-swap: 150ms;
+  --press-hover-in: var(--motion-hover-in);
+  --press-hover-out: var(--motion-hover-out);
   --press-dur: 80ms;
   --press-release: 150ms;
   --press-scale: 0.97;
   --press-icon-scale: 0.95;
-  --press-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --press-ease: var(--motion-ease);
   --float-dur: 200ms;
   --float-lift: -8px;
   --float-scale: 0.8;
-  --float-help-dur: 150ms;
+  --float-help-dur: var(--motion-swap);
   --float-help-distance: 4px;
   --float-help-blur: 2px;
-  --float-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --float-ease: var(--motion-ease);
   --icon-swap-dur: 250ms;
   --icon-swap-blur: 2px;
   --icon-swap-start-scale: 0.25;
@@ -24,6 +28,27 @@
   --loading-btn-delay: 300ms;
   --loading-btn-min: 500ms;
   --loading-btn-ease: ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [role=alert] {
+    animation: feedback-in var(--motion-swap) var(--motion-ease);
+  }
+  @keyframes feedback-in {
+    from { translate: 0 var(--float-help-distance); }
+    to { translate: 0 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-hover-in: 0ms;
+    --motion-hover-out: 0ms;
+    --float-dur: 0ms;
+    --loading-btn-swap: 0ms;
+  }
+  .t-loading-btn[aria-busy=true] .t-loading-btn-spin { display: none; }
+  .t-loading-btn[aria-busy=true][data-state=loading] .t-loading-btn-label { opacity: 1; }
 }
 
 .t-press {
