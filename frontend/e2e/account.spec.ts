@@ -82,13 +82,18 @@ test('a conta continua acessível ao reabrir o navegador e termina ao sair', asy
       await page.getByRole('button', { name: 'Entrar', exact: true }).click();
       await expect(page.getByRole('alert')).toHaveText('E-mail ou senha incorretos.');
       await page.getByRole('link', { name: 'Cadastre-se' }).click();
+      await expect(page.getByRole('heading', { name: 'Crie sua conta' })).toBeVisible();
+      const passwordInput = page.getByLabel('Senha', { exact: true });
       await page.getByLabel('E-mail').fill(email.toUpperCase());
-      await page.getByLabel('Senha', { exact: true }).fill(password);
-      await expect(page.getByLabel('Senha', { exact: true })).toHaveAttribute('type', 'password');
+      await passwordInput.fill(password);
+      await expect(passwordInput).toHaveAttribute('type', 'password');
+      await expect(passwordInput).toHaveValue(password);
       await page.getByRole('button', { name: 'Mostrar senha', exact: true }).click();
-      await expect(page.getByLabel('Senha', { exact: true })).toHaveAttribute('type', 'text');
-      await expect(page.getByLabel('Senha', { exact: true })).toHaveValue(password);
+      await expect(passwordInput).toHaveAttribute('type', 'text');
+      await expect(passwordInput).toHaveValue(password);
       await page.getByRole('button', { name: 'Ocultar senha', exact: true }).click();
+      await expect(passwordInput).toHaveAttribute('type', 'password');
+      await expect(passwordInput).toHaveValue(password);
 
       const confirmation = page.getByLabel('Confirmar senha', { exact: true });
       const submit = page.getByRole('button', { name: 'Criar conta', exact: true });
