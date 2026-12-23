@@ -101,6 +101,20 @@ Nos formulários, leia o campo JSON `code`. Erros 400 incluem `invalid_input`, `
 
 Uma ação explícita do estudante que consulta a conta usa `X-StudyFlow-Activity: user`. Consultas de sessão automáticas e obtenção de CSRF não renovam o prazo. A sessão em memória expira após 60 minutos de inatividade ou 24 horas desde a autenticação. Reiniciar a instância exige nova entrada.
 
+### Limites de tentativas
+
+Após validar o formato do pedido, a API conta as tentativas admitidas de cadastro e login, inclusive as bem-sucedidas. Cada janela começa na primeira tentativa. A recusa devolve `429`, código `try_again_later` e `Retry-After` em segundos. Os limites são independentes por fluxo. Uma falha do controle de cotas devolve 503.
+
+| Propriedade Spring | Padrão |
+| --- | --- |
+| `studyflow.limits.window` | 15m |
+| `studyflow.limits.login-origin` | 30 por IP |
+| `studyflow.limits.login-pair` | 5 por IP e e-mail normalizado |
+| `studyflow.limits.register-origin` | 15 por IP |
+| `studyflow.limits.register-pair` | 3 por IP e e-mail normalizado |
+
+O PostgreSQL guarda as chaves dos contadores com HMAC e limpa janelas vencidas a cada 15 minutos. Defina `STUDYFLOW_LIMITS_SECRET` com um segredo aleatório estável de pelo menos 32 caracteres, obrigatório em produção. Em `local`, a ausência dessa variável gera uma chave temporária e reiniciar o processo reinicia as cotas.
+
 ### Verificar Flyway em um banco isolado
 
 Copie `.env.example` para `.env.integration` e use uma senha local, `POSTGRES_DB=studyflow_integration` e `POSTGRES_PORT=55432` (ou outra porta livre). A partir da raiz, escolha um nome de projeto Compose que ainda não foi usado. O teste exige um banco sem histórico Flyway e o nome do projeto separa o volume de teste do volume de desenvolvimento. Use um nome novo a cada execução que precisar de um banco limpo.

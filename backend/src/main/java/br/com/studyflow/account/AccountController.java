@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnWebApplication
 class AccountController {
     private final AccountRegistration registration;
+    private final AttemptLimiter attempts;
     private final AuthenticationManager authentication;
     private final HttpSessionSecurityContextRepository contexts;
     private final CookieCsrfTokenRepository csrfTokens;
@@ -42,8 +44,9 @@ class AccountController {
 
     AccountController(AccountRegistration registration, AuthenticationManager authentication,
                       HttpSessionSecurityContextRepository contexts, CookieCsrfTokenRepository csrfTokens,
-                      Clock clock) {
+                      Clock clock, AttemptLimiter attempts) {
         this.registration = registration;
+        this.attempts = attempts;
         this.authentication = authentication;
         this.contexts = contexts;
         this.csrfTokens = csrfTokens;
@@ -63,6 +66,7 @@ class AccountController {
     @ResponseStatus(HttpStatus.CREATED)
     SessionAccount register(@Valid @RequestBody Credentials credentials,
                             HttpServletRequest request, HttpServletResponse response) {
+        attempts.checkRegistration(request.getRemoteAddr(), credentials.email());
         long id = registration.register(credentials);
         try {
             return startSession(new SessionAccount(id, credentials.email()), request, response);
@@ -74,6 +78,7 @@ class AccountController {
     @PostMapping("/login")
     SessionAccount login(@Valid @RequestBody Credentials credentials,
                          HttpServletRequest request, HttpServletResponse response) {
+        attempts.checkLogin(request.getRemoteAddr(), credentials.email());
         var login = UsernamePasswordAuthenticationToken.unauthenticated(credentials.email(), credentials.password());
         var user = (AccountSecurity.AccountUser) authentication.authenticate(login).getPrincipal();
         return startSession(new SessionAccount(user.id, user.getUsername()), request, response);
@@ -118,7 +123,14 @@ class AccountController {
         return new Failure("invalid_input");
     }
 
-    @ExceptionHandler({DataAccessException.class, AuthenticationServiceException.class})
+    @ExceptionHandler(AttemptLimiter.LimitReached.class)
+    ResponseEntity<Failure> tooManyAttempts(AttemptLimiter.LimitReached limit) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", Long.toString(limit.retryAfterSeconds))
+                .body(new Failure("try_again_later"));
+    }
+
+    @ExceptionHandler({DataAccessException.class, TransactionException.class, AuthenticationServiceException.class})
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     Failure unavailable() {
         return new Failure("temporarily_unavailable");
