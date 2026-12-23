@@ -4,7 +4,7 @@ O StudyFlow é um projeto de aplicação de gerenciamento de estudos para estuda
 
 ## Estágio do projeto
 
-As bases do backend e do frontend já podem ser compiladas e testadas localmente. As funcionalidades do MVP estão previstas nas próximas atividades.
+O backend oferece cadastro, entrada e sessão pelo perfil `local` ou `prod`. O frontend contém a base Angular. O perfil padrão do backend permite compilar e testar a inicialização sem banco.
 
 O MVP pretende reunir organização de matérias e assuntos, rotina semanal, registro de resultados e dificuldades percebidas e marcação manual de assuntos para revisão. Essas capacidades ainda serão detalhadas e validadas em especificações próprias.
 
@@ -84,6 +84,22 @@ Confira no log que o Flyway aplicou ou validou as migrações de contas e de lim
 O cadastro valida o e-mail após remover espaços externos e converter para minúsculas. Senhas aceitam de 15 a 128 pontos de código Unicode, com espaços preservados. O backend compara a senha com a lista local em `AccountRegistration` e consulta a [API do Pwned Passwords](https://haveibeenpwned.com/API/v3#PwnedPasswords) por HTTPS com preenchimento e apenas o prefixo de cinco caracteres do hash de consulta. O banco armazena o hash Argon2id com salt individual.
 
 O ambiente de execução precisa de saída HTTPS para `api.pwnedpasswords.com`. Uma falha na consulta ou o limite de dois segundos interrompe o cadastro com `503 registration_unavailable`. O login independe desse serviço. A lista local é atualizada por revisão do código.
+
+### API de conta
+
+Use a mesma origem para a aplicação e `/api`. Antes da primeira escrita e após autenticar ou sair, faça `GET /api/auth/csrf` e envie o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN` dos POSTs. O servidor recusa escritas sem token válido com 403. O navegador gerencia o cookie de sessão `JSESSIONID` com `HttpOnly` e `SameSite=Lax`.
+
+| Operação | Requisição | Sucesso |
+| --- | --- | --- |
+| Obter CSRF | `GET /api/auth/csrf` | 204 e cookie XSRF |
+| Cadastrar | `POST /api/auth/register` com JSON contendo `email` e `password` | 201, sessão iniciada e JSON com `id` e `email` |
+| Entrar | `POST /api/auth/login` com os mesmos campos | 200, nova sessão e dados da própria conta |
+| Consultar conta atual | `GET /api/auth/session` | 200 com `id` e `email` do titular. Sessão ausente ou expirada retorna 401 |
+| Sair | `POST /api/auth/logout` | 204, sessão invalidada e cookie removido |
+
+Nos formulários, leia o campo JSON `code`. Erros 400 incluem `invalid_input`, `invalid_password_length`, `choose_another_password` e `registration_failed`. O login devolve 401 com `invalid_credentials` para e-mail desconhecido ou senha incorreta. Em 503, `temporarily_unavailable` e `registration_unavailable` indicam indisponibilidade temporária. Para `login_required`, a conta foi criada e a pessoa deve entrar novamente.
+
+Uma ação explícita do estudante que consulta a conta usa `X-StudyFlow-Activity: user`. Consultas de sessão automáticas e obtenção de CSRF não renovam o prazo. A sessão em memória expira após 60 minutos de inatividade ou 24 horas desde a autenticação. Reiniciar a instância exige nova entrada.
 
 ### Verificar Flyway em um banco isolado
 
