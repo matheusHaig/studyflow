@@ -48,7 +48,7 @@ As três entregas constam no histórico local da `master`. A execução hospedad
 | SF-004-CA-08 | A `master` tem histórico linear, bloqueia force push e exclusão e aplica as regras sem bypass. O squash está disponível. | Conferir a regra ativa, a lista de bypass vazia e os métodos disponíveis no PR. Após um merge autorizado via squash, conferir o commit resultante. |
 | SF-004-CA-09 | O responsável controla a autorização de merge e o merge automático permanece desativado. | Conferir a configuração de auto-merge, os acessos de escrita e integrações com escrita aplicáveis. Registrar a autorização do responsável para qualquer merge usado como evidência. |
 
-As verificações de aceitação estão pendentes. A inspeção local confirma os comandos e o teste existentes. A consulta remota de leitura e o plano de validação estão registrados no [plano técnico](plan.md).
+Os resultados locais, as evidências do GitHub e as verificações pendentes estão registrados no [plano técnico](plan.md#evidências-da-implementação--23122026).
 
 ## Decisões adotadas
 
