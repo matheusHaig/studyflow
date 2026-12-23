@@ -4,13 +4,7 @@
   display: grid;
   grid-template-columns: 50% 44%;
   justify-content: space-between;
-  width: min(100%, 1280px);
-  min-height: min(730px, 85svh);
-  margin: auto;
-  background: white;
-  border-radius: 32px;
-  overflow: hidden;
-  box-shadow: 0 20px 64px #31146418;
+  min-height: 100dvh;
 }
 .shape {
   position: absolute;
@@ -49,7 +43,7 @@ header {
 }
 .mascot {
   display: block;
-  width: min(100%, 480px);
+  width: min(100%, 620px, 65vh);
   height: auto;
   margin: auto;
   mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent),
@@ -69,13 +63,10 @@ main {
   place-items: center;
   padding: 48px 8% 48px 1%;
 }
-.content { width: min(100%, 370px); }
+.content { width: min(100%, 400px); }
 @media (max-width: 860px) {
   :host {
     display: block;
-    max-width: 520px;
-    min-height: 0;
-    border-radius: 22px;
   }
   :host::before { display: none; }
   header {
@@ -90,7 +81,7 @@ main {
   }
   .brand { font-size: clamp(18px, 5vw, 24px); gap: 4px; }
   .brand img { width: 36px; height: auto; }
-  .welcome { width: 48%; }
+  .welcome { width: min(48%, 190px); }
   .mascot { width: 115%; margin-left: -6%; }
   .welcome p, .welcome span, small { display: none; }
   main { padding: 28px 7% 32px; }
