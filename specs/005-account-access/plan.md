@@ -64,3 +64,16 @@ Os IDs abaixo correspondem a `SF-005-CA-NN` na [especificação](spec.md#critér
 | CA-13 | Sair pela interface, reenviar uma solicitação de teste com o identificador anterior e confirmar recusa pelo servidor. Verificar cookie removido, nova entrada válida e funcionamento de CSRF após a troca de sessão. |
 
 Executar `./mvnw -B clean verify` sem banco. Rodar `LocalPersistenceIT` e `AccountAccessIT` em bancos descartáveis separados usando a seleção explícita pelo Surefire e a configuração PostgreSQL da SF-004. Executar `npm ci`, `npm test -- --watch=false` e `npm run build` no frontend. Registrar comandos, resultados, ambiente e critérios ainda sem evidência, especialmente o HTTPS na implantação final.
+
+## Evidências parciais de T01 a T04 — 23/12/2026
+
+Execução local em Windows, JDK 21, Spring Boot 4.2.0 e PostgreSQL 18.7 descartável. O JAR contém Spring Security 7.2.0, Jakarta Validation 3.1.1, Bouncy Castle 1.87 e as duas migrações da aplicação. A migração de teste da SF-003 ficou restrita ao classpath de teste.
+
+| Verificação | Resultado e cobertura |
+| --- | --- |
+| `.\mvnw.cmd -B -ntp clean verify` no backend | Build e cinco testes passaram. Inicialização sem banco, tratamento do preenchimento e de resposta inválida da API externa, Argon2id com senha Unicode de 128 caracteres e espaços e limites de sessão com relógio controlado. Cobertura parcial de CA-02, CA-04 e CA-08. |
+| `.\mvnw.cmd -B -ntp test '-Dtest=LocalPersistenceIT'` | Um teste passou em banco limpo com duas inicializações. A verificação da SF-003 usa somente seu esquema de teste, com a validação JPA das tabelas de negócio desativada nessa execução. |
+| Verificações temporárias de integração local | Quatro cenários passaram com PostgreSQL, migrações da aplicação, validação JPA e serviço de senhas simulado. Foram exercitados cadastro e sessão, recusa de escrita sem CSRF, login válido e inválido, logout e recusa da sessão anterior, cadastro simultâneo, senhas recusadas, indisponibilidade do fornecedor e cotas. Duas requisições de cadastro para o mesmo endereço criaram uma conta. De 15 tentativas de login simultâneas por par, cinco foram admitidas. Conferidos 429, Retry-After e reabertura da janela. Cobertura parcial de CA-01 a CA-05, CA-10, CA-11 e CA-13. |
+| Verificação temporária do perfil de produção | Um cenário passou para CA-12 com cabeçalhos de proxy em loopback, recusa de HTTP e de origem sem confiança e cookies protegidos quando o proxy sinaliza HTTPS. O teste simulou a terminação TLS. |
+
+As verificações temporárias serviram à validação desta etapa. A T06 incorporará a suíte reproduzível de integração ao CI. Ainda faltam a interface e a jornada no navegador (T05 e T06), o isolamento com duas contas e recurso privado de teste (CA-06), as verificações completas dos limites de entrada, falhas, logs e tempos de resposta, e o transporte com TLS real. A SF-014 confirma o ambiente implantado. O provedor externo ao vivo e o custo do Argon2id no ambiente alvo também ficaram sem medição.
