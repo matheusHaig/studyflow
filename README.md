@@ -4,7 +4,7 @@ O StudyFlow é um projeto de aplicação de gerenciamento de estudos para estuda
 
 ## Estágio do projeto
 
-O backend oferece cadastro, entrada e sessão pelo perfil `local` ou `prod`. O frontend contém a base Angular. O perfil padrão do backend permite compilar e testar a inicialização sem banco.
+O backend oferece cadastro, entrada e sessão pelo perfil `local` ou `prod`. O frontend Angular permite criar conta, entrar e sair. O perfil padrão do backend permite compilar e testar a inicialização sem banco.
 
 O MVP pretende reunir organização de matérias e assuntos, rotina semanal, registro de resultados e dificuldades percebidas e marcação manual de assuntos para revisão. Essas capacidades ainda serão detalhadas e validadas em especificações próprias.
 
@@ -117,13 +117,7 @@ O PostgreSQL guarda as chaves dos contadores com HMAC e limpa janelas vencidas a
 
 ### Proxy local e contrato de produção
 
-No desenvolvimento, inicie a API em `local`. Para acessar a API pela origem do Angular, use `npm start -- --proxy-config proxy.local.json` em `frontend/` com esta configuração local do Angular CLI. O backend local aceita conexões em loopback e a origem das tentativas será o próprio proxy.
-
-```json
-{
-  "/api/**": { "target": "http://127.0.0.1:8080" }
-}
-```
+No desenvolvimento, inicie a API em `local`. Em outro terminal, dentro de `frontend/`, execute `npm ci` e depois `npm start`. Acesse [StudyFlow local](http://localhost:4200). O Angular CLI usa [proxy.local.json](frontend/proxy.local.json) para encaminhar `/api/**` ao backend em loopback. A origem das tentativas será o próprio proxy.
 
 Em produção, ative apenas o perfil `prod`. Forneça as três variáveis `SPRING_DATASOURCE_*` da conexão PostgreSQL, `STUDYFLOW_LIMITS_SECRET` e `STUDYFLOW_TRUSTED_PROXY` com o IP da borda em CIDR restrito, por exemplo `192.0.2.10/32`. Restrinja a porta do backend à borda. O Tomcat usa o protocolo e o IP encaminhados pelo proxy configurado. A API rejeita tráfego reconhecido como HTTP com 403 antes de processar a sessão.
 

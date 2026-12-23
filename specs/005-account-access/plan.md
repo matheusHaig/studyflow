@@ -77,3 +77,9 @@ Execução local em Windows, JDK 21, Spring Boot 4.2.0 e PostgreSQL 18.7 descart
 | Verificação temporária do perfil de produção | Um cenário passou para CA-12 com cabeçalhos de proxy em loopback, recusa de HTTP e de origem sem confiança e cookies protegidos quando o proxy sinaliza HTTPS. O teste simulou a terminação TLS. |
 
 As verificações temporárias serviram à validação desta etapa. A T06 incorporará a suíte reproduzível de integração ao CI. Ainda faltam a interface e a jornada no navegador (T05 e T06), o isolamento com duas contas e recurso privado de teste (CA-06), as verificações completas dos limites de entrada, falhas, logs e tempos de resposta, e o transporte com TLS real. A SF-014 confirma o ambiente implantado. O provedor externo ao vivo e o custo do Argon2id no ambiente alvo também ficaram sem medição.
+
+## Evidências da T05 — 23/12/2026
+
+O frontend segue a composição do wireframe de autenticação, com o Flow e as fontes locais Inter e Plus Jakarta Sans. Os ícones Lucide identificam as ações de visibilidade e saída. O aviso da SF-005 ocupa o espaço de apoio do formulário. A interface usa o proxy local descrito no README.
+
+O build de produção e dois testes Vitest passaram. No Chrome com API simulada, foram verificados redirecionamento da rota privada, cadastro, divergência de confirmação, exibição da senha, cabeçalho XSRF, recarga da conta, saída e nova entrada. A inspeção incluiu o aviso de recuperação e as telas em 1280 × 800 e 375 × 812. O axe reportou zero violações nas três telas verificadas. São evidências parciais de CA-01, CA-03, CA-05, CA-07, CA-08, CA-09 e CA-13. A T06 deve verificar a jornada com a API real, a persistência ao reabrir o navegador e os cenários de erro, além de automatizar a cobertura prevista.

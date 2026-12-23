@@ -1,0 +1,97 @@
+:host {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 50% 44%;
+  justify-content: space-between;
+  width: min(100%, 1280px);
+  min-height: min(730px, 85svh);
+  margin: auto;
+  background: white;
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 20px 64px #31146418;
+}
+.shape {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+:host::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: url(#wave);
+  background: radial-gradient(ellipse at 22% 45%, #6222ae 0, #320c61 30%, #170833 60%);
+}
+header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 40px 7%;
+  color: white;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: skew(-8deg);
+  font: 800 26px/1.25 var(--heading);
+  letter-spacing: -.045em;
+}
+.flow { color: #c39bff; }
+.welcome {
+  text-align: center;
+  color: #ede9fe;
+  font-size: 16px;
+}
+.mascot {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  margin: auto;
+  mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent),
+              linear-gradient(transparent, black 12%, black 90%, transparent);
+  mask-composite: intersect;
+}
+.welcome p {
+  color: white;
+  font: 800 28px/1.25 var(--heading);
+  letter-spacing: -.035em;
+  margin: 26px 0 10px;
+}
+small { color: #d4c7f2; font-size: 13px; }
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 48px 8% 48px 1%;
+}
+.content { width: min(100%, 370px); }
+@media (max-width: 860px) {
+  :host {
+    display: block;
+    max-width: 520px;
+    min-height: 0;
+    border-radius: 22px;
+  }
+  :host::before { display: none; }
+  header {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 0 0 6%;
+    height: 120px;
+    background: linear-gradient(120deg, #170833, #50218a);
+    border-bottom-right-radius: 55% 18%;
+    overflow: hidden;
+    gap: 0;
+  }
+  .brand { font-size: clamp(18px, 5vw, 24px); gap: 4px; }
+  .brand img { width: 36px; height: auto; }
+  .welcome { width: 48%; }
+  .mascot { width: 115%; margin-left: -6%; }
+  .welcome p, .welcome span, small { display: none; }
+  main { padding: 28px 7% 32px; }
+}
