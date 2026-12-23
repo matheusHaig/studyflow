@@ -1,9 +1,9 @@
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import './motion.css';
 
 :root {
   color-scheme: light;
-  --background: #f8f7fc;
   --surface: #fff;
   --border: #e7e3ef;
   --text: #25243b;
@@ -16,11 +16,8 @@
 * { box-sizing: border-box; }
 app-access, app-account { display: block; }
 body {
-  display: flex;
-  min-height: 100svh;
-  padding: 5vh 5.5vw;
   margin: 0;
-  background: var(--background);
+  background: var(--surface);
   color: var(--text);
   font: 14px/1.5 'Inter Variable', system-ui, sans-serif;
 }
@@ -53,12 +50,10 @@ button {
   font-weight: 700;
   font-size: 16px;
 }
-.primary:hover { background: #6d28d9; }
+@media (hover: hover) and (pointer: fine) {
+  .primary:enabled:hover { background-color: var(--accent); }
+}
 .primary:disabled { cursor: wait; opacity: .8; }
 svg { flex: none; width: 20px; height: 20px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 [role=alert] { color: var(--error); margin: 6px 0 0; }
-@media (max-width: 860px) {
-  body { padding: 16px; }
-  input { font-size: 16px; }
-}

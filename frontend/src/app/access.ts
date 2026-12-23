@@ -4,6 +4,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideEye, LucideEyeOff, LucideInfo } from '@lucide/angular';
 import { AccountApi } from './account-api';
+import { ActionButton } from './action-button';
 
 const messages: Record<string, string> = {
   invalid_input: 'Confira o e-mail e a senha.',
@@ -18,7 +19,7 @@ const messages: Record<string, string> = {
 @Component({
   selector: 'app-access',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, LucideEye, LucideEyeOff, LucideInfo],
+  imports: [ReactiveFormsModule, RouterLink, LucideEye, LucideEyeOff, LucideInfo, ActionButton],
   templateUrl: './access.html',
   styleUrl: './access.css',
 })

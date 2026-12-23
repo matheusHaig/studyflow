@@ -3,10 +3,10 @@ form {
   gap: 20px;
 }
 label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 500;
 }
+.input:focus-within label { color: var(--accent); }
 .input {
   display: flex;
   align-items: center;
@@ -27,7 +27,8 @@ label {
 input {
   width: 100%;
   min-width: 0;
-  height: 48px;
+  height: 56px;
+  padding: 18px 0 0;
   color: var(--text);
   font: inherit;
   font-size: 16px;
@@ -35,7 +36,6 @@ input {
   border: none;
   outline: none;
 }
-input::placeholder { color: var(--muted); }
 .eye {
   background: none;
   color: inherit;
@@ -43,7 +43,9 @@ input::placeholder { color: var(--muted); }
   height: 48px;
   flex-shrink: 0;
 }
-.eye:hover { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .eye:hover { color: var(--accent); background-color: #ede9fe; }
+}
 .hint {
   margin: 6px 0 0;
   color: var(--muted);

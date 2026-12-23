@@ -2,15 +2,16 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { LucideLogOut } from '@lucide/angular';
 import { AccountApi } from './account-api';
+import { ActionButton } from './action-button';
 
 @Component({
   selector: 'app-account',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideLogOut],
+  imports: [LucideLogOut, ActionButton],
   template: `
     <h1>Minha conta</h1>
     <p class="subtitle">{{ api.account()?.email }}</p>
-    <button class="primary" type="button" [disabled]="pending()" (click)="logout()">
+    <button appAction type="button" [pending]="pending()" (click)="logout()">
       {{ pending() ? 'Saindo…' : 'Sair' }} <svg lucideLogOut aria-hidden="true"></svg>
     </button>
     @if (failed()) {
