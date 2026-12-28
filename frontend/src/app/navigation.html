@@ -1,0 +1,20 @@
+<nav aria-label="Navegação principal">
+  <div class="brand">
+    <img ngSrc="studyflow.svg" width="40" height="32" alt="" priority />
+    <span>Study<strong>Flow</strong></span>
+  </div>
+  <button (click)="collapsed.set(!collapsed())" aria-label="Alternar menu"
+    [attr.aria-expanded]="!collapsed()" [title]="collapsed() ? 'Expandir menu' : 'Recolher menu'">
+    <svg lucidePanelLeft aria-hidden="true"></svg>
+  </button>
+  <div class="links" [class.account]="!catalog()">
+    <div class="selection" aria-hidden="true"></div>
+    <a routerLink="/materias" [attr.aria-current]="catalog() ? 'page' : null" aria-label="Matérias" title="Matérias">
+      <svg lucideBookOpen aria-hidden="true"></svg><span>Matérias</span>
+    </a>
+    <a routerLink="/conta" [attr.aria-current]="catalog() ? null : 'page'" aria-label="Minha conta" title="Minha conta">
+      <svg lucideCircleUserRound aria-hidden="true"></svg><span>Minha conta</span>
+    </a>
+  </div>
+  <span class="rail-title" aria-hidden="true">{{ catalog() ? 'Matérias' : 'Minha conta' }}</span>
+</nav>

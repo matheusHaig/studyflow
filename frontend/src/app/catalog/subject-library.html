@@ -1,0 +1,99 @@
+<header>
+  <svg lucideLibraryBig aria-hidden="true"></svg>
+  <div>
+    <h1>Matérias</h1>
+    <p>Organize suas matérias e assuntos em um só lugar.</p>
+  </div>
+  <button class="primary t-press" [disabled]="loading() || failed()" (click)="editSubject.emit(undefined)">
+    <svg lucidePlus aria-hidden="true"></svg>Nova matéria
+  </button>
+</header>
+@if (loading()) {
+  <p role="status">Carregando matérias…</p>
+} @else if (failed()) {
+  <p role="alert">Não foi possível carregar as matérias.</p>
+  <button class="retry t-press" (click)="retry.emit()">Tentar novamente</button>
+} @else {
+  <div class="filters" role="group" aria-label="Filtrar matérias">
+    <button class="t-press" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">
+      <svg lucideLayers aria-hidden="true"></svg>Todas as matérias
+    </button>
+    <button class="t-press" [attr.aria-pressed]="filter() === 'favorites'" (click)="filter.set('favorites')">
+      <svg lucideStar aria-hidden="true"></svg>Favoritas
+    </button>
+    <button class="t-press" [attr.aria-pressed]="filter() === 'recent'" (click)="filter.set('recent')">
+      <svg lucideClock aria-hidden="true"></svg>Recentes
+    </button>
+  </div>
+  <div class="tools">
+    <div class="search">
+      <svg lucideSearch aria-hidden="true"></svg>
+      <input #field type="search" placeholder="Buscar matéria…" aria-label="Buscar matéria"
+        [value]="search()" (input)="search.set(field.value)" />
+      @if (search()) {
+        <button class="t-press t-press--icon" aria-label="Limpar busca" (click)="search.set(''); field.focus()">
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      }
+    </div>
+    @if (filter() !== 'recent') {
+      <div class="order">
+        <svg lucideArrowUpDown aria-hidden="true"></svg>
+        <select #sort aria-label="Ordenar por" [value]="order()" (change)="order.set(sort.value)">
+          <option value="name">Nome (A–Z)</option>
+          <option value="reverse">Nome (Z–A)</option>
+          <option value="topics">Mais assuntos</option>
+        </select>
+        <svg lucideChevronDown aria-hidden="true"></svg>
+      </div>
+    }
+    <div class="views" role="group" aria-label="Visualização" [class.rows]="list()">
+      <button class="t-press t-press--icon" aria-label="Exibir em grade" title="Exibir em grade"
+        [attr.aria-pressed]="!list()" (click)="list.set(false)">
+        <svg lucideLayoutGrid aria-hidden="true"></svg>
+      </button>
+      <button class="t-press t-press--icon" aria-label="Exibir em lista" title="Exibir em lista"
+        [attr.aria-pressed]="list()" (click)="list.set(true)">
+        <svg lucideList aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+  <div class="cards" [class.list]="list()">
+    @for (entry of matches(); track entry.id) {
+      <article>
+        <button class="subject" [attr.data-subject]="entry.id" (click)="openSubject.emit(entry)">
+          <app-subject-art [class.cover]="!list()" [subject]="entry" />
+          <span class="info">
+            <strong>{{ entry.name }}</strong>
+            <span>
+              <svg lucideLayers aria-hidden="true"></svg>
+              {{ entry.topicCount }} {{ entry.topicCount === 1 ? 'assunto' : 'assuntos' }}
+            </span>
+          </span>
+        </button>
+        <div class="actions">
+          @let starred = session.favorites().includes(entry.id);
+          <button class="star t-press t-press--icon" [attr.aria-pressed]="starred"
+            [attr.aria-label]="'Favoritar ' + entry.name" [title]="starred ? 'Remover das favoritas' : 'Favoritar'"
+            (click)="session.toggle(entry.id)">
+            <svg lucideStar aria-hidden="true"></svg>
+          </button>
+          @if (!entry.global) {
+            <button class="t-press t-press--icon" title="Renomear matéria"
+              [attr.aria-label]="'Renomear ' + entry.name" (click)="editSubject.emit(entry)">
+              <svg lucidePencil aria-hidden="true"></svg>
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (!search().trim() && filter() === 'favorites') {
+        <p role="status">Clique na estrela de uma matéria para adicioná-la às favoritas.</p>
+      } @else if (!search().trim() && filter() === 'recent') {
+        <p role="status">As matérias que você abrir nesta sessão aparecerão aqui.</p>
+      } @else {
+        <p role="status">Nenhuma matéria encontrada. Tente outro nome.</p>
+      }
+    }
+  </div>
+}

@@ -37,26 +37,29 @@
   --size-control: 16px;
   --size-help: 13px;
   --size-display: 32px;
-  --gutter: clamp(var(--space-lg), 4vw, 72px);
   --heading: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 app-access, app-account { display: block; }
 body {
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: var(--size-body)/1.5 'Inter Variable', system-ui, sans-serif;
+}
+body:has(> app-root.login) {
+  --gutter: clamp(var(--space-lg), 4vw, 72px);
   display: grid;
   place-items: center;
-  min-height: 100dvh;
   padding: var(--gutter);
-  margin: 0;
   background:
     radial-gradient(ellipse at 8% 2%, #ffffffb3, transparent 50%),
     radial-gradient(ellipse at 88% 96%, color-mix(in srgb, var(--highlight) 33%, transparent), transparent 55%),
     linear-gradient(125deg, #d8ccfc, var(--lavender) 56%, #e4dafe);
-  color: var(--text);
-  font: var(--size-body)/1.5 'Inter Variable', system-ui, sans-serif;
 }
 @media (max-width: 600px) {
-  :root { --gutter: var(--space-md); }
+  body:has(> app-root.login) { --gutter: var(--space-md); }
 }
 h1 {
   margin: 0;

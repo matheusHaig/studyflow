@@ -1,0 +1,148 @@
+:host {
+  display: block;
+  color: var(--surface);
+  background: radial-gradient(ellipse 145% 60% at 15% 0, var(--primary), transparent),
+    linear-gradient(160deg, var(--purple-mid), var(--purple-deep) 70%);
+}
+nav {
+  --item: 46px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 12px;
+  backdrop-filter: blur(16px);
+  background: linear-gradient(#ffffff20, #ffffff08);
+  box-shadow: inset 0 1px 1px #ffffff55;
+  white-space: nowrap;
+}
+.brand, a, .links { display: flex; align-items: center; gap: 8px; }
+.brand { margin-right: auto; font: 800 21px var(--heading); letter-spacing: -.05em; }
+strong { color: var(--brand-muted); }
+a, button {
+  width: var(--item);
+  height: var(--item);
+  border-radius: 24px;
+  background: linear-gradient(#ffffff18, #ffffff08);
+  box-shadow: inset 0 1px 1px #ffffff26;
+  color: inherit;
+}
+a {
+  position: relative;
+  padding-inline: 13px;
+  gap: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+a[aria-current] { color: var(--purple-deep); background: white; }
+:focus-visible { outline-color: white; }
+a[aria-current]:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
+@media (hover: hover) {
+  a:not([aria-current]):hover, button:hover { background-color: #ffffff20; }
+}
+button, .rail-title, .selection, a span { display: none; }
+@media (min-width: 961px) {
+  :host { padding: 14px; }
+  nav {
+    position: sticky;
+    top: 14px;
+    height: calc(100dvh - 28px);
+    min-height: 248px;
+    width: 248px;
+    padding: 14px 70px 14px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 34px;
+    border: 1px solid #ffffff24;
+    overflow: hidden;
+  }
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 6px 6px 6px auto;
+    width: 54px;
+    background: white;
+    border-radius: 28px;
+  }
+  .brand { height: var(--item); padding-left: 2px; }
+  button {
+    display: flex;
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 40px;
+    height: 40px;
+    background-color: var(--accent);
+    border-radius: 15px;
+    box-shadow: var(--shadow-button);
+  }
+  button:focus-visible { outline-color: var(--purple-mid); }
+  button:hover { background-color: var(--purple-glow); }
+  .links { position: relative; flex-direction: column; margin-top: 24px; }
+  a { width: 100%; }
+  a span { display: block; }
+  a[aria-current] { background: transparent; }
+  .selection {
+    display: block;
+    position: absolute;
+    inset: 0 -11px auto 0;
+    height: var(--item);
+    background: white;
+    border-radius: 23px 0 0 23px;
+  }
+  .selection::before, .selection::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    background: radial-gradient(circle at top left, transparent 17px, white 18px);
+  }
+  .selection::before { bottom: 100%; }
+  .selection::after { top: 100%; transform: scaleY(-1); }
+  .account .selection { transform: translateY(calc(100% + 8px)); }
+  .rail-title {
+    display: block;
+    position: absolute;
+    bottom: 32px;
+    right: 23px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  :host(.compact) nav { width: 76px; padding-right: 14px; }
+  :host(.compact) nav::before, :host(.compact) .brand, :host(.compact) .rail-title { opacity: 0; }
+  :host(.compact) button { right: 17px; border-radius: 50%; background-color: #ffffff20; }
+  :host(.compact) button:focus-visible { outline-color: white; }
+  :host(.compact) .selection { right: 0; border-radius: 50%; }
+  :host(.compact) .selection::before {
+    inset: 21px auto auto -9px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 6px white;
+  }
+  :host(.compact) .selection::after { display: none; }
+  :host(.compact) a span { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    nav {
+      transition: width var(--motion-collapse) var(--motion-ease),
+        padding-right var(--motion-collapse) var(--motion-ease);
+    }
+    .selection { transition: transform var(--motion-slide) var(--motion-ease); }
+    :host(:not(.compact)) :is(a span, .brand, .rail-title) {
+      transition: opacity var(--motion-swap) ease var(--motion-swap);
+    }
+  }
+}
+@media (max-width: 960px) {
+  :host { background: linear-gradient(108deg, var(--purple-mid), var(--purple-glow)); }
+  nav { height: var(--top-bar); }
+}
+@media (max-width: 420px) {
+  .brand { font-size: 18px; gap: 4px; }
+  .brand img { width: 34px; height: auto; }
+}

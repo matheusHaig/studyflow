@@ -1,24 +1,32 @@
-<svg width="0" height="0" class="shape" aria-hidden="true">
-  <defs>
-    <clipPath id="wave" clipPathUnits="objectBoundingBox">
-      <path d="M0 0 H.508 C.438 .199 .617 .349 .527 .589 S.453 .856 .512 1 H0Z" />
-    </clipPath>
-  </defs>
-</svg>
-<header>
-  <div class="brand">
-    <img ngSrc="studyflow.svg" alt="" width="48" height="38" priority />
-    <span>Study<span class="flow">Flow</span></span>
-  </div>
-  <div class="welcome">
-    <img class="mascot" ngSrc="flow.png" width="1536" height="1024" alt="" priority />
-    <p>Organize seus estudos.</p>
-    <span>Planeje a semana e acompanhe seu progresso.</span>
-  </div>
-  <small>© StudyFlow</small>
-</header>
+@if (workspace()) {
+  <app-navigation [catalog]="page() === 'materias'" />
+} @else {
+  <svg width="0" height="0" class="shape" aria-hidden="true">
+    <defs>
+      <clipPath id="wave" clipPathUnits="objectBoundingBox">
+        <path d="M0 0 H.508 C.438 .199 .617 .349 .527 .589 S.453 .856 .512 1 H0Z" />
+      </clipPath>
+    </defs>
+  </svg>
+  <header>
+    <div class="brand">
+      <img ngSrc="studyflow.svg" alt="" width="48" height="38" priority />
+      <span>Study<span class="flow">Flow</span></span>
+    </div>
+    <div class="welcome">
+      @if (page() === 'cadastro') {
+        <img class="mascot student" ngSrc="flow-student.png" width="1199" height="1312" alt="" priority />
+      } @else if (page() === 'entrar') {
+        <img class="mascot" ngSrc="flow.png" width="1536" height="1024" alt="" priority />
+      }
+      <p>Organize seus estudos.</p>
+      <span>Planeje a semana e acompanhe seu progresso.</span>
+    </div>
+    <small>© StudyFlow</small>
+  </header>
+}
 <main>
   <div class="content">
-    <router-outlet />
+    <router-outlet #outlet="outlet" (activate)="page.set(outlet.activatedRoute.snapshot.routeConfig?.path)" />
   </div>
 </main>

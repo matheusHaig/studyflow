@@ -1,0 +1,94 @@
+@if (account()) {
+  <app-subject-library [hidden]="!!selected()" [subjects]="subjects()"
+    [loading]="!selected() && loading()" [failed]="!selected() && failed()"
+    (openSubject)="open($event)" (editSubject)="edit(undefined, $event)" (retry)="load()" />
+
+  @if (selected(); as current) {
+    <section aria-label="Detalhe da matéria">
+      <div class="crumb">
+        <button class="t-press" aria-label="Voltar às matérias" (click)="back(current)">
+          <svg lucideArrowLeft aria-hidden="true"></svg>Matérias
+        </button>
+        <span aria-hidden="true">/</span><strong>{{ current.name }}</strong>
+      </div>
+      <header>
+        <app-subject-art [subject]="current" />
+        <div>
+          <h1 tabindex="-1">{{ current.name }}</h1>
+          @if (!loading() && !failed()) {
+            <p><svg lucideLayers aria-hidden="true"></svg>{{ topics().length }} {{ topics().length === 1 ? 'assunto' : 'assuntos' }}</p>
+          }
+        </div>
+        <div class="actions">
+          @let starred = session.favorites().includes(current.id);
+          <button class="t-press t-press--icon" [attr.aria-pressed]="starred" aria-label="Favoritar matéria"
+            [title]="starred ? 'Remover das favoritas' : 'Favoritar'" (click)="session.toggle(current.id)">
+            <svg lucideStar aria-hidden="true"></svg>
+          </button>
+          @if (!current.global) {
+            <button class="t-press t-press--icon" aria-label="Renomear matéria" title="Renomear matéria"
+              (click)="edit(undefined, current)">
+              <svg lucidePencil aria-hidden="true"></svg>
+            </button>
+          }
+        </div>
+      </header>
+      @if (loading()) {
+        <p role="status">Carregando assuntos…</p>
+      } @else if (failed()) {
+        <p role="alert">Não foi possível carregar os assuntos.</p>
+        <button class="add t-press" (click)="open(current)">Tentar novamente</button>
+      } @else {
+        <div class="bar topics">
+          <h2><svg lucideFileText aria-hidden="true"></svg>Assuntos</h2>
+          <button class="add t-press" (click)="edit(current)">
+            <svg lucidePlus aria-hidden="true"></svg>Novo assunto
+          </button>
+        </div>
+        @for (topic of topics(); track topic.id) {
+          <div class="topic">
+            <span><svg lucideFileText aria-hidden="true"></svg></span>
+            {{ topic.name }}
+            @if (!topic.global) {
+              <button class="t-press t-press--icon" [attr.aria-label]="'Renomear ' + topic.name"
+                title="Renomear assunto" (click)="edit(current, topic)">
+                <svg lucidePencil aria-hidden="true"></svg>
+              </button>
+            }
+          </div>
+        } @empty {
+          <div class="empty">
+            <div class="reading">
+              <img ngSrc="flow-poses.png" width="1536" height="1024" alt="" />
+            </div>
+            <p role="status">Esta matéria ainda não tem assuntos.</p>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  <dialog #dialog aria-labelledby="editor-title" (cancel)="!saving()">
+    <form (submit)="$event.preventDefault(); save()">
+      <div class="bar">
+        <h2 id="editor-title">
+          @if (editor().subject) {
+            {{ editor().item ? 'Renomear assunto' : 'Novo assunto' }}
+          } @else {
+            {{ editor().item ? 'Renomear matéria' : 'Nova matéria' }}
+          }
+        </h2>
+        <button class="t-press t-press--icon" type="button" aria-label="Fechar" [disabled]="saving()" (click)="dialog.close()">
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      </div>
+      @if (editor().subject; as parent) { <p>{{ parent.name }}</p> }
+      <label for="name">Nome</label>
+      <input #input id="name" [formControl]="name" autofocus [readOnly]="saving()"
+        [attr.aria-invalid]="!!error()" [attr.aria-describedby]="error() ? 'error' : null"
+        (input)="error.set('')" />
+      @if (error()) { <p id="error" role="alert">{{ error() }}</p> }
+      <button appAction type="submit" [pending]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </form>
+  </dialog>
+}
