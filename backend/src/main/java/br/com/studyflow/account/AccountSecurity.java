@@ -20,12 +20,28 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
 @Profile({"local", "prod"})
 @ConditionalOnWebApplication
 class AccountSecurity {
+    private static final String SUBJECTS = "/api/catalog/subjects";
+    private static final String TOPICS = SUBJECTS + "/{subjectId}/topics";
+
+    private static RequestMatcher catalogRequests() {
+        var paths = PathPatternRequestMatcher.withDefaults();
+        return new OrRequestMatcher(
+                paths.matcher(HttpMethod.GET, SUBJECTS),
+                paths.matcher(HttpMethod.POST, SUBJECTS),
+                paths.matcher(HttpMethod.PATCH, SUBJECTS + "/{subjectId}"),
+                paths.matcher(HttpMethod.GET, TOPICS),
+                paths.matcher(HttpMethod.POST, TOPICS),
+                paths.matcher(HttpMethod.PATCH, TOPICS + "/{topicId}"));
+    }
 
     @Bean
     Clock clock() {
@@ -67,15 +83,17 @@ class AccountSecurity {
     @Bean
     SecurityFilterChain api(HttpSecurity http, HttpSessionSecurityContextRepository contexts,
                             CookieCsrfTokenRepository tokens, Clock clock) {
+        var catalog = catalogRequests();
         return http
                 .securityContext(context -> context.securityContextRepository(contexts))
                 .requestCache(cache -> cache.disable())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(tokens))
-                .addFilterAfter(new SessionLifetimeFilter(clock), SecurityContextHolderFilter.class)
+                .addFilterAfter(new SessionLifetimeFilter(clock, catalog), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(access -> access
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/session").authenticated()
+                        .requestMatchers(catalog).authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, failure) -> response.setStatus(401))
