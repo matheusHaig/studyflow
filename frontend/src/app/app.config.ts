@@ -18,6 +18,12 @@ export const appConfig: ApplicationConfig = {
       { path: 'entrar', title: 'Entrar | StudyFlow', loadComponent: access },
       { path: 'cadastro', title: 'Criar conta | StudyFlow', loadComponent: access },
       { path: 'conta', ...privatePage },
+      {
+        path: 'materias',
+        title: 'Matérias | StudyFlow',
+        canActivate: [requireSession],
+        loadComponent: () => import('./catalog/catalog').then(module => module.Catalog),
+      },
       { path: '', pathMatch: 'full', ...privatePage },
       { path: '**', redirectTo: '' },
     ]),

@@ -1,0 +1,37 @@
+:host {
+  --ink: var(--accent);
+  --tint: var(--lavender);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tint) 55%, white), var(--tint));
+}
+:host([data-color=mint]) { --ink: #087770; --tint: #ccf3e7; }
+:host([data-color=peach]) { --ink: #ac4e14; --tint: #ffe3c8; }
+:host([data-color=rose]) { --ink: #b12b64; --tint: #ffdaea; }
+:host([data-color=blue]) { --ink: #2957bb; --tint: #d8e7ff; }
+:host(.cover)::before, :host(.cover)::after {
+  content: '';
+  position: absolute;
+  width: 78%;
+  height: 100%;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .085;
+}
+:host(.cover)::before { left: -34%; top: 62%; rotate: 24deg; }
+:host(.cover)::after { right: -33%; top: 68%; rotate: -27deg; }
+svg {
+  width: var(--art-size, 64px);
+  height: var(--art-size, 64px);
+  stroke-width: 1.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  svg, :host(.cover)::before, :host(.cover)::after {
+    transition: transform var(--motion-slide) var(--motion-ease);
+    transform: var(--art-transform, none);
+  }
+  :host(.cover)::before, :host(.cover)::after { transform: var(--wave-transform, none); }
+}

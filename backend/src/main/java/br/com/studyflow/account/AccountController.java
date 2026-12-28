@@ -53,7 +53,6 @@ class AccountController {
         this.clock = clock;
     }
 
-    record SessionAccount(long id, String email) {}
     record Failure(String code) {}
 
     @GetMapping("/csrf")

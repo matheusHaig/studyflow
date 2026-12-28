@@ -3,6 +3,8 @@
   --motion-hover-out: 200ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-swap: 150ms;
+  --motion-collapse: 250ms;
+  --motion-slide: 250ms;
   --press-hover-in: var(--motion-hover-in);
   --press-hover-out: var(--motion-hover-out);
   --press-dur: 80ms;

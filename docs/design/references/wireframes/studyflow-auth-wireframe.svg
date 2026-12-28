@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+<title id="title">StudyFlow — Wireframe de login</title><desc id="desc">Tela de autenticação com painel ilustrativo à esquerda, divisão orgânica e formulário à direita.</desc>
+<defs><clipPath id="frame"><rect x="80" y="85" width="1280" height="730" rx="32"/></clipPath><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#d4d4d4" stroke-width="1"/></pattern></defs>
+<rect width="1440" height="900" fill="#ededed"/>
+<g clip-path="url(#frame)"><rect x="80" y="85" width="1280" height="730" fill="#fff"/><path d="M80 85H730C640 230 870 340 755 515S660 710 735 815H80Z" fill="#e1e1e1" stroke="#999" stroke-width="2"/>
+<g font-family="Arial,sans-serif" fill="#333"><g id="brand"><rect x="126" y="126" width="40" height="40" rx="10" fill="#bcbcbc"/><text x="180" y="153" font-size="23" font-weight="bold">StudyFlow</text></g>
+<g id="illustration"><rect x="185" y="233" width="430" height="310" rx="24" fill="url(#hatch)" stroke="#999" stroke-width="2" stroke-dasharray="8 6"/><path d="M185 233L615 543M615 233L185 543" stroke="#bbb"/><rect x="265" y="360" width="270" height="56" rx="8" fill="#ededed"/><text x="400" y="383" text-anchor="middle" font-size="17" font-weight="bold">ILUSTRAÇÃO / MASCOTE</text><text x="400" y="403" text-anchor="middle" font-size="13">Área visual da marca</text></g>
+<text x="400" y="600" text-anchor="middle" font-size="28" font-weight="bold">Organize seus estudos.</text><text x="400" y="633" text-anchor="middle" font-size="16">Mensagem de apresentação do produto</text><text x="126" y="775" font-size="13" fill="#666">© StudyFlow</text>
+<g id="login-form"><text x="875" y="239" font-size="34" font-weight="bold">Bem-vindo de volta!</text><text x="875" y="272" font-size="16" fill="#666">Acesse sua conta para continuar.</text>
+<text x="875" y="327" font-size="15" font-weight="bold">E-mail</text><rect x="875" y="339" width="370" height="50" rx="10" fill="#fafafa" stroke="#999"/><text x="893" y="370" font-size="15" fill="#777">Digite seu e-mail</text>
+<text x="875" y="422" font-size="15" font-weight="bold">Senha</text><rect x="875" y="434" width="370" height="50" rx="10" fill="#fafafa" stroke="#999"/><text x="893" y="465" font-size="15" fill="#777">Digite sua senha</text><path d="M1203 459Q1214 446 1225 459Q1214 472 1203 459Z" fill="none" stroke="#777" stroke-width="1.5"/><circle cx="1214" cy="459" r="3" fill="#777"/>
+<rect x="875" y="505" width="16" height="16" rx="3" fill="white" stroke="#999"/><text x="900" y="518" font-size="13">Lembrar de mim</text><text x="1245" y="518" text-anchor="end" font-size="13" text-decoration="underline">Esqueci minha senha</text>
+<rect x="875" y="550" width="370" height="52" rx="10" fill="#555"/><text x="1060" y="582" text-anchor="middle" font-size="16" font-weight="bold" fill="white">Entrar</text>
+<text x="1060" y="645" text-anchor="middle" font-size="15">Não tem uma conta? <tspan font-weight="bold" text-decoration="underline">Cadastre-se</tspan></text></g>
+<text x="1060" y="775" text-anchor="middle" font-size="13" fill="#666">Termos de uso · Privacidade</text></g></g><rect x="80" y="85" width="1280" height="730" rx="32" fill="none" stroke="#aaa" stroke-width="2"/>
+</svg>

@@ -10,13 +10,16 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 final class SessionLifetimeFilter extends OncePerRequestFilter {
     private final Clock clock;
+    private final RequestMatcher catalog;
 
-    SessionLifetimeFilter(Clock clock) {
+    SessionLifetimeFilter(Clock clock, RequestMatcher catalog) {
         this.clock = clock;
+        this.catalog = catalog;
     }
 
     @Override
@@ -24,9 +27,10 @@ final class SessionLifetimeFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         var session = request.getSession(false);
         if (session != null && session.getAttribute(Lifetime.class.getName()) instanceof Lifetime lifetime) {
-            boolean userActivity = "GET".equals(request.getMethod())
-                    && "/api/auth/session".equals(request.getServletPath())
-                    && "user".equals(request.getHeader("X-StudyFlow-Activity"));
+            boolean sessionQuery = "GET".equals(request.getMethod())
+                    && "/api/auth/session".equals(request.getServletPath());
+            boolean userActivity = "user".equals(request.getHeader("X-StudyFlow-Activity"))
+                    && (sessionQuery || catalog.matches(request));
             if (!lifetime.accept(clock.instant(), userActivity)) {
                 SecurityContextHolder.clearContext();
                 session.invalidate();

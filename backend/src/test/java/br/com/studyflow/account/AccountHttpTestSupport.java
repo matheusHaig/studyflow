@@ -104,10 +104,14 @@ abstract class AccountHttpTestSupport {
         }
 
         HttpResponse<String> post(String path, Map<String, String> body) throws Exception {
+            return change("POST", path, body);
+        }
+
+        HttpResponse<String> change(String method, String path, Map<String, ?> body) throws Exception {
             assertThat(get("csrf").statusCode()).isEqualTo(204);
             return send(request(path).header("X-XSRF-TOKEN", cookie("XSRF-TOKEN").getValue())
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))));
+                    .method(method, HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))));
         }
 
         HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
@@ -115,7 +119,7 @@ abstract class AccountHttpTestSupport {
         }
 
         HttpRequest.Builder request(String path) {
-            return HttpRequest.newBuilder(origin().resolve("/api/auth/" + path))
+            return HttpRequest.newBuilder(origin().resolve("/api/auth/").resolve(path))
                     .timeout(Duration.ofSeconds(10));
         }
 

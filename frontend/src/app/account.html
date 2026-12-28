@@ -1,0 +1,40 @@
+<header>
+  <span class="icon"><svg lucideUser aria-hidden="true"></svg></span>
+  <div>
+    <h1>Minha conta</h1>
+    <p>Gerencie sua conta e seu espaço de estudos.</p>
+  </div>
+</header>
+
+<section class="panel profile" aria-labelledby="profile-title">
+  <span class="avatar" aria-hidden="true"></span>
+  <div>
+    <h2 id="profile-title">Conta pessoal</h2>
+    <p>{{ api.account()?.email }}</p>
+  </div>
+</section>
+
+<h2>Meu espaço de estudos</h2>
+<a class="panel t-press" routerLink="/materias">
+  <span class="icon"><svg lucideBookOpen aria-hidden="true"></svg></span>
+  <div>
+    <strong>Matérias e assuntos</strong>
+    <p>Organize suas disciplinas e conteúdos.</p>
+  </div>
+  <svg class="arrow" lucideChevronRight aria-hidden="true"></svg>
+</a>
+
+<h2>Sessão</h2>
+<div class="panel session">
+  <span class="icon"><svg lucideLogOut aria-hidden="true"></svg></span>
+  <div>
+    <strong>Sair da conta</strong>
+    <p>Encerre sua sessão neste dispositivo.</p>
+  </div>
+  <button appAction type="button" [pending]="pending()" (click)="logout()">
+    <svg lucideLogOut aria-hidden="true"></svg>{{ pending() ? 'Saindo…' : 'Sair' }}
+  </button>
+</div>
+@if (failed()) {
+  <p role="alert">Não foi possível sair. Tente novamente.</p>
+}
