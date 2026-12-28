@@ -151,6 +151,20 @@ O teste consulta o PostgreSQL pelo backend, aplica a migração SQL de `src/test
 
 Use o procedimento do Compose acima para iniciar um segundo banco descartável, com nome de projeto, volume, porta e banco distintos. Use, por exemplo, o projeto `sf005-it-01` e o banco `studyflow_accounts_it`. Aponte as variáveis `SPRING_DATASOURCE_*` para esse banco. O teste sobe a API em loopback, aplica as migrações da aplicação, cria contas fictícias e simula o fornecedor externo de senhas.
 
+Em `backend/`, execute a suíte da API e do transporte da conta com o Wrapper da sua plataforma. O teste HTTPS usa um certificado temporário gerado pelo `keytool` do JDK.
+
+```powershell
+.\mvnw.cmd -B test '-Dtest=AccountAccessIT,AccountTransportIT'
+```
+
+```sh
+./mvnw -B test -Dtest=AccountAccessIT,AccountTransportIT
+```
+
+### Verificar o catálogo e a jornada no navegador
+
+Inicie outro PostgreSQL descartável pelo mesmo procedimento do Compose, com projeto e volume próprios. Use, por exemplo, o projeto `sf006-it-01`, o banco `studyflow_catalog_it` e uma porta livre. Aponte as variáveis `SPRING_DATASOURCE_*` para esse banco.
+
 Em `frontend/`, prepare o build e o navegador.
 
 ```sh
@@ -159,19 +173,19 @@ npm run build
 npx playwright install chromium
 ```
 
-Para usar um Chrome ou Chromium já instalado, informe o caminho absoluto em `STUDYFLOW_CHROMIUM_PATH`. O teste inicia o navegador, serve o build Angular em uma porta local temporária e encaminha `/api` à instância Spring de teste. O Playwright fecha e reabre o mesmo perfil temporário para verificar o cookie persistente. O teste HTTPS usa um certificado temporário gerado pelo `keytool` do JDK e aceito pelo cliente de teste.
+No PowerShell, use `npm.cmd` e `npx.cmd`. Para usar um Chrome ou Chromium já instalado, informe o caminho absoluto em `STUDYFLOW_CHROMIUM_PATH`. O teste serve o build Angular em loopback e encaminha `/api` à instância Spring de teste.
 
-Em `backend/`, execute a suíte com o Wrapper da sua plataforma.
+Em `backend/`, execute as suítes de API, migração e navegador.
 
 ```powershell
-.\mvnw.cmd -B test '-Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT'
+.\mvnw.cmd -B test '-Dtest=CatalogIT,CatalogMigrationIT,AccountBrowserIT'
 ```
 
 ```sh
-./mvnw -B test -Dtest=AccountAccessIT,AccountTransportIT,AccountBrowserIT
+./mvnw -B test -Dtest=CatalogIT,CatalogMigrationIT,AccountBrowserIT
 ```
 
-Os relatórios ficam em `backend/target/surefire-reports/`. A saída do Playwright aparece no relatório de `AccountBrowserIT`. Execute `LocalPersistenceIT` em seu banco exclusivo e rode `clean verify` sem PostgreSQL para conferir a execução padrão.
+O Playwright percorre a autenticação, a consulta e a personalização do catálogo, incluindo o isolamento entre contas. Os relatórios ficam em `backend/target/surefire-reports/`. A saída do Playwright aparece no relatório de `AccountBrowserIT`.
 
 ## Executar as verificações do frontend
 
@@ -211,7 +225,7 @@ O workflow [CI](.github/workflows/ci.yml) roda na abertura, reabertura e atualiz
 
 | Check | Como reproduzir localmente |
 |---|---|
-| `CI Backend` | Use Java 21 e execute `clean verify` pelo [Maven Wrapper](#executar-o-backend). Em seguida, rode `LocalPersistenceIT` com o [PostgreSQL isolado do Compose](#verificar-flyway-em-um-banco-isolado). O build padrão roda sem banco. |
+| `CI Backend` | Use Java 21 e execute `clean verify` pelo [Maven Wrapper](#executar-o-backend) sem banco. Em seguida, execute as suítes de [persistência](#verificar-flyway-em-um-banco-isolado), [conta](#verificar-a-conta-e-a-jornada-angular-com-postgresql) e [catálogo e navegador](#verificar-o-catálogo-e-a-jornada-no-navegador) com bancos descartáveis separados. |
 | `CI Frontend` | Use Node.js 24.14.0 e npm 11.9.0. Siga os [comandos de instalação, teste e build](#executar-as-verificações-do-frontend), usando `npm.cmd` no PowerShell. |
 
 Antes do merge, atualize a branch do PR em relação à `master`, confira que os dois checks passaram e resolva as discussões de revisão. O responsável pelo projeto autoriza o merge manual, preferencialmente com **Squash and Merge**. A configuração aprovada e as evidências de validação constam no [plano da SF-004](specs/004-continuous-integration/plan.md).
