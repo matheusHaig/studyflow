@@ -7,6 +7,7 @@ import { extname, join, resolve, sep } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium, expect, test } from '@playwright/test';
 import { checkCatalog } from './catalog';
+import { checkPlanner } from './planner';
 
 const contentTypes: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -142,6 +143,7 @@ test('a sessão persiste ao reabrir o navegador e o catálogo respeita a conta',
       await page.getByRole('button', { name: 'Entrar', exact: true }).click();
       await expect(page.getByText(email, { exact: true })).toBeVisible();
       await test.step('Consultar e personalizar o catálogo', () => checkCatalog(page));
+      await test.step('Organizar a rotina semanal', () => checkPlanner(page));
       await test.step('Verificar o catálogo com outra conta', async () => {
         await reopened.clearCookies();
         await page.goto(origin + '/materias');

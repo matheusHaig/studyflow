@@ -7,14 +7,19 @@
     [attr.aria-expanded]="!collapsed()" [title]="collapsed() ? 'Expandir menu' : 'Recolher menu'">
     <svg lucidePanelLeft aria-hidden="true"></svg>
   </button>
-  <div class="links" [class.account]="!catalog()">
+  @let planning = page() === 'planejamento';
+  @let catalog = page() === 'materias';
+  <div class="links" [class.account]="!catalog && !planning" [class.planning]="planning">
     <div class="selection" aria-hidden="true"></div>
-    <a routerLink="/materias" [attr.aria-current]="catalog() ? 'page' : null" aria-label="Matérias" title="Matérias">
+    <a routerLink="/materias" [attr.aria-current]="catalog ? 'page' : null" aria-label="Matérias" title="Matérias">
       <svg lucideBookOpen aria-hidden="true"></svg><span>Matérias</span>
     </a>
-    <a routerLink="/conta" [attr.aria-current]="catalog() ? null : 'page'" aria-label="Minha conta" title="Minha conta">
+    <a routerLink="/planejamento" [attr.aria-current]="planning ? 'page' : null" aria-label="Planejamento" title="Planejamento">
+      <svg lucideCalendarDays aria-hidden="true"></svg><span>Planejamento</span>
+    </a>
+    <a routerLink="/conta" [attr.aria-current]="catalog || planning ? null : 'page'" aria-label="Minha conta" title="Minha conta">
       <svg lucideCircleUserRound aria-hidden="true"></svg><span>Minha conta</span>
     </a>
   </div>
-  <span class="rail-title" aria-hidden="true">{{ catalog() ? 'Matérias' : 'Minha conta' }}</span>
+  <span class="rail-title" aria-hidden="true">{{ catalog ? 'Matérias' : planning ? 'Planejamento' : 'Minha conta' }}</span>
 </nav>

@@ -19,6 +19,12 @@ export const appConfig: ApplicationConfig = {
       { path: 'cadastro', title: 'Criar conta | StudyFlow', loadComponent: access },
       { path: 'conta', ...privatePage },
       {
+        path: 'planejamento',
+        title: 'Planejador semanal | StudyFlow',
+        canActivate: [requireSession],
+        loadComponent: () => import('./routine/planner').then(module => module.Planner),
+      },
+      {
         path: 'materias',
         title: 'Matérias | StudyFlow',
         canActivate: [requireSession],

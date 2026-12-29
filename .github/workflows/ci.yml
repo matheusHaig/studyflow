@@ -85,7 +85,7 @@ jobs:
           SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/studyflow_catalog_ci
           SPRING_DATASOURCE_USERNAME: studyflow_ci
           SPRING_DATASOURCE_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
-        run: ./mvnw -B test -Dtest=CatalogIT,CatalogMigrationIT,AccountBrowserIT
+        run: ./mvnw -B test -Dtest=CatalogIT,CatalogMigrationIT,RoutineIT,AccountBrowserIT
 
   frontend:
     name: CI Frontend

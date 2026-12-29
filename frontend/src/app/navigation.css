@@ -100,7 +100,8 @@ button, .rail-title, .selection, a span { display: none; }
   }
   .selection::before { bottom: 100%; }
   .selection::after { top: 100%; transform: scaleY(-1); }
-  .account .selection { transform: translateY(calc(100% + 8px)); }
+  .planning .selection { transform: translateY(calc(100% + 8px)); }
+  .account .selection { transform: translateY(calc(200% + 16px)); }
   .rail-title {
     display: block;
     position: absolute;
@@ -143,6 +144,8 @@ button, .rail-title, .selection, a span { display: none; }
   nav { height: var(--top-bar); }
 }
 @media (max-width: 420px) {
+  nav { --item: 42px; gap: 4px; padding-inline: 8px; }
+  a { padding-inline: 11px; }
   .brand { font-size: 18px; gap: 4px; }
   .brand img { width: 34px; height: auto; }
 }

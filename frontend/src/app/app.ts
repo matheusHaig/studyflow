@@ -17,6 +17,6 @@ import { Navigation } from './navigation';
 export class App {
   protected readonly page = signal<string | undefined>(undefined);
   protected readonly workspace = computed(() =>
-    this.page() === 'materias' || this.page() === 'conta' || this.page() === ''
+    this.page() === 'materias' || this.page() === 'planejamento' || this.page() === 'conta' || this.page() === ''
   );
 }
