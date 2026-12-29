@@ -32,9 +32,11 @@ class AccountSecurity {
     private static final String SUBJECTS = "/api/catalog/subjects";
     private static final String TOPICS = SUBJECTS + "/{subjectId}/topics";
 
-    private static RequestMatcher catalogRequests() {
+    private static RequestMatcher studyRequests() {
         var paths = PathPatternRequestMatcher.withDefaults();
         return new OrRequestMatcher(
+                paths.matcher(HttpMethod.GET, "/api/routine"),
+                paths.matcher(HttpMethod.PUT, "/api/routine"),
                 paths.matcher(HttpMethod.GET, SUBJECTS),
                 paths.matcher(HttpMethod.POST, SUBJECTS),
                 paths.matcher(HttpMethod.PATCH, SUBJECTS + "/{subjectId}"),
@@ -83,17 +85,17 @@ class AccountSecurity {
     @Bean
     SecurityFilterChain api(HttpSecurity http, HttpSessionSecurityContextRepository contexts,
                             CookieCsrfTokenRepository tokens, Clock clock) {
-        var catalog = catalogRequests();
+        var study = studyRequests();
         return http
                 .securityContext(context -> context.securityContextRepository(contexts))
                 .requestCache(cache -> cache.disable())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(tokens))
-                .addFilterAfter(new SessionLifetimeFilter(clock, catalog), SecurityContextHolderFilter.class)
+                .addFilterAfter(new SessionLifetimeFilter(clock, study), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(access -> access
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/session").authenticated()
-                        .requestMatchers(catalog).authenticated()
+                        .requestMatchers(study).authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, failure) -> response.setStatus(401))
