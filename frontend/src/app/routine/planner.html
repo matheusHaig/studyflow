@@ -1,0 +1,106 @@
+<header>
+  <span class="icon"><svg lucideCalendarDays aria-hidden="true"></svg></span>
+  <div>
+    <h1>Planejador semanal</h1>
+    <p>Organize sua rotina de estudos por dias e horários.</p>
+  </div>
+  <button class="primary t-press" [disabled]="loading() || failed()" (click)="open()">
+    <svg lucidePlus aria-hidden="true"></svg>Nova atividade
+  </button>
+</header>
+@if (loading()) {
+  <p role="status">Carregando rotina…</p>
+} @else if (failed()) {
+  <p role="alert">Não foi possível carregar sua rotina.</p>
+  <button (click)="load()">Tentar novamente</button>
+} @else {
+  <div class="controls">
+    <button (click)="move(0)">Hoje</button>
+    <button aria-label="Semana anterior" (click)="move(-1)"><svg lucideChevronLeft aria-hidden="true"></svg></button>
+    <button aria-label="Próxima semana" (click)="move(1)"><svg lucideChevronRight aria-hidden="true"></svg></button>
+    <strong aria-live="polite"><svg lucideCalendarDays aria-hidden="true"></svg>{{ range() }}</strong>
+  </div>
+  <section #calendar aria-label="Rotina semanal" [class.agenda]="grid().agenda"
+    [style.grid-template-rows]="grid().agenda ? null : grid().rows">
+    @for (hour of grid().hours; track hour.label) {
+      <div class="hour" [style.grid-row]="hour.row">{{ hour.label }}</div>
+    }
+    @for (day of week(); track day.day) {
+      <div class="column" [style.grid-column]="day.day + 1"></div>
+      <button class="day" [class.today]="day.today" [style.grid-column]="grid().agenda ? day.day : day.day + 1"
+        (click)="open(undefined, day.day)">
+        <span class="sr">Adicionar atividade em {{ day.name }},</span>
+        <span>{{ day.name.slice(0, 3) }}</span><b>{{ day.date.getDate() }}</b>
+      </button>
+      @for (card of grid().cards; track card.block) {
+        @if (card.block.day === day.day) {
+          <button class="block t-press" [style.grid-row]="grid().agenda ? null : card.row"
+            [style.grid-column]="grid().agenda ? '1 / -1' : day.day + 1"
+            [style.--card]="color(card.block.subjectId)" [title]="card.subject?.name"
+            (click)="open(card.block)">
+            <span [class.sr]="!grid().agenda">{{ day.name }},</span>
+            @if (card.subject; as subject) { <app-subject-art [subject]="subject" /> }
+            <strong>{{ card.subject?.name }}</strong>
+            <span>{{ time(card.block.start) }} – {{ time(card.block.end) }}</span>
+          </button>
+        }
+      }
+    }
+    @if (grid().pages > 1) {
+      <div class="pages">
+        <button aria-label="Atividades anteriores" [disabled]="grid().page === 0" (click)="page.set(grid().page - 1)">
+          <svg lucideChevronLeft aria-hidden="true"></svg>
+        </button>
+        <span aria-live="polite">{{ grid().page + 1 }} / {{ grid().pages }}</span>
+        <button aria-label="Mais atividades" [disabled]="grid().page + 1 === grid().pages" (click)="page.set(grid().page + 1)">
+          <svg lucideChevronRight aria-hidden="true"></svg>
+        </button>
+      </div>
+    }
+  </section>
+  <p class="note"><svg lucideInfo aria-hidden="true"></svg>As alterações valem para todas as semanas.</p>
+}
+<dialog #editor aria-labelledby="editor-title" (cancel)="!saving()">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="bar">
+      <h2 id="editor-title">{{ editing() ? 'Editar atividade' : 'Nova atividade' }}</h2>
+      <button type="button" aria-label="Fechar" [disabled]="saving()" (click)="editor.close()">
+        <svg lucideX aria-hidden="true"></svg>
+      </button>
+    </div>
+    <fieldset [disabled]="saving() || conflict()">
+      <label for="subject">Matéria</label>
+      <select id="subject" formControlName="subjectId" autofocus
+        (change)="form.controls.color.setValue(color(form.controls.subjectId.value))">
+        <option [ngValue]="0" disabled>Selecione uma matéria</option>
+        @for (subject of subjects(); track subject.id) {
+          <option [ngValue]="subject.id">{{ subject.name }}</option>
+        }
+      </select>
+      <fieldset class="colors">
+        <legend>Cor da matéria</legend>
+        @for (option of palette; track option.value) {
+          <input type="radio" formControlName="color" [value]="option.value"
+            [attr.aria-label]="option.name" [title]="option.name" [style.--swatch]="option.value" />
+        }
+      </fieldset>
+      <label for="day">Dia da semana</label>
+      <select id="day" formControlName="day">
+        @for (name of days; track name) { <option [ngValue]="$index + 1">{{ name }}</option> }
+      </select>
+      <div class="times">
+        <label>Início<input type="time" formControlName="start" required /></label>
+        <label>Término<input type="time" formControlName="end" required /></label>
+      </div>
+    </fieldset>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    @if (conflict()) {
+      <button type="button" class="primary" (click)="editor.close(); load()">Recarregar semana</button>
+    } @else {
+      <button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+      @if (editing()) {
+        <button class="remove" type="button" [disabled]="saving()" (click)="save(true)">Remover atividade</button>
+      }
+    }
+  </form>
+</dialog>

@@ -1,5 +1,5 @@
 @if (workspace()) {
-  <app-navigation [catalog]="page() === 'materias'" />
+  <app-navigation [page]="page()" />
 } @else {
   <svg width="0" height="0" class="shape" aria-hidden="true">
     <defs>

@@ -1,0 +1,131 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--top-bar, 0px));
+  padding: clamp(12px, 3vh, 36px) clamp(14px, 3vw, 52px);
+  container-type: inline-size;
+  color: var(--purple-deep);
+}
+header, .controls, .controls strong, .bar, .note { display: flex; align-items: center; gap: 12px; }
+header { gap: 18px; }
+header p { margin: 4px 0 0; color: var(--purple-mid); font-size: 16px; }
+.icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(130deg, #e0ceff, var(--lavender));
+  color: var(--accent);
+  flex: none;
+}
+.icon svg { width: 36px; height: 36px; }
+header button { width: auto; margin-left: auto; padding-inline: 22px; white-space: nowrap; }
+.controls { margin: 28px 0 20px; gap: 10px; flex-wrap: wrap; }
+button:not(.primary), .controls strong {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  color: inherit;
+  font-weight: 700;
+  background: white;
+  min-height: 44px;
+}
+.controls button, .controls strong {
+  box-shadow: 0 3px 6px #49109f09;
+  border-radius: 12px;
+}
+.controls strong { margin-left: 8px; font-size: 15px; }
+.controls button:first-child { padding-inline: 22px; margin-right: 6px; }
+section {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: 76px repeat(7, minmax(0, 1fr));
+  border: 1px solid #ded5ef;
+  background: #fdfbff;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px #49109f09;
+}
+.hour {
+  grid-column: 1 / -1;
+  border-top: 1px solid #ded5ef;
+  padding: 2px 0 0 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.column { grid-row: 1 / -1; border-left: 1px solid #ded5ef; pointer-events: none; }
+button.day {
+  grid-row: 1;
+  flex-direction: column;
+  margin: 4px;
+  gap: 0;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.day b { font: 800 22px/1.4 var(--heading); }
+button.today { color: var(--accent); background: var(--lavender); }
+button.block {
+  position: relative;
+  min-width: 0;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  gap: 2px;
+  text-align: left;
+  margin: 3px;
+  padding: 4px 6px;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--card) 32%, white);
+  border-left: 5px solid var(--card);
+  background: color-mix(in srgb, var(--card) 13%, white);
+  container-type: size;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.block strong, .block span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.block span { font-size: 12px; font-weight: 500; color: var(--purple-mid); }
+@container (height < 72px) {
+  .block app-subject-art { display: none; }
+}
+app-subject-art { --art-size: 21px; width: 24px; height: 24px; border-radius: 6px; margin-bottom: 4px; }
+button:not(.primary):hover { background-color: var(--lavender); color: var(--accent); }
+button.block:hover { border-color: var(--accent); }
+.note { color: var(--muted); margin: 12px 0 0; }
+.agenda { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 56px; grid-auto-rows: 56px; }
+.agenda .column, .agenda .hour, .agenda app-subject-art { display: none; }
+.agenda button.day { font-size: 12px; }
+.agenda button.block { flex-direction: row; align-items: center; gap: 4px; }
+.agenda .block span { flex: none; }
+.agenda .block span:last-child { margin-left: auto; }
+.pages { grid-column: 1 / -1; display: flex; justify-content: center; gap: 12px; align-items: center; }
+.pages button:disabled { opacity: .5; cursor: default; }
+@container (max-width: 830px) {
+  header { flex-wrap: wrap; gap: 12px; }
+  header p { font-size: 14px; }
+}
+@container (max-width: 570px) {
+  header .primary { width: 100%; }
+  header div { flex: 1; }
+  .icon { width: 44px; height: 44px; border-radius: 12px; }
+  .icon svg { width: 26px; height: 26px; }
+  .controls { margin: 16px 0 12px; }
+  .controls strong { width: 100%; font-size: 14px; margin: 0; }
+  .controls button:first-child { margin-right: auto; }
+  .times { gap: 6px; }
+}
+@media (max-height: 680px) {
+  header p, .note { display: none; }
+  .controls { margin: 8px 0; }
+  header .icon { display: none; }
+  header .primary { width: auto; font-size: 14px; padding-inline: 10px; height: 44px; }
+  h1 { font-size: 18px; }
+}
+@media (max-height: 440px) {
+  :host { padding-block: 4px; }
+  .controls { gap: 4px; margin: 4px 0; }
+  .controls strong { min-height: 24px; padding-block: 2px; font-size: 12px; }
+  .controls button { min-height: 32px; padding-block: 4px; }
+}
